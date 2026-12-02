@@ -35,8 +35,10 @@ SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(P
          ("X", f"https://twitter.com/intent/tweet?text={q(SHARE_TEXT)}&url={q(PETITION)}"),
          ("Bluesky", f"https://bsky.app/intent/compose?text={q(SHARE_TEXT + ' ' + PETITION)}"),
          ("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q(PETITION)}"),
-         ("Email", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
-sharebar = " ".join(f'<a class="sh" href="{h}" target="_blank" rel="noopener">{n}</a>' for n, h in SHARE) + \
+         ("Gmail", f"https://mail.google.com/mail/?view=cm&fs=1&su={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
+         ("Outlook", f"https://outlook.office.com/mail/deeplink/compose?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
+         ("Email app", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
+sharebar = " ".join(f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"') + f'>{n}</a>' for n, h in SHARE) + \
     f' <button class="sh" type="button" id="cp" data-url="{PETITION}">Copy link</button>'
 e = lambda s: html.escape(s, quote=False)
 fmt = "%Y-%m-%d %H:%M:%S"
