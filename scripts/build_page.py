@@ -31,6 +31,15 @@ MAIL_BODY = (
  f"Read and sign the petition: {PETITION}\n"
  f"The Center's work and impact: {IMPACT}\n"
  f"History of the archive and Center: {HISTORY}\n")
+ICON = lambda inner, fill=False: ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" ' + ('fill="currentColor"' if fill else 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') + '>' + inner + '</svg>')
+ICONS = {
+ "LinkedIn": ICON('<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>'),
+ "X": ICON('<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>', True),
+ "Bluesky": ICON('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>'),
+ "Facebook": ICON('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'),
+ "mail": ICON('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'),
+ "link": ICON('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+}
 SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(PETITION)}"),
          ("X", f"https://twitter.com/intent/tweet?text={q(SHARE_TEXT)}&url={q(PETITION)}"),
          ("Bluesky", f"https://bsky.app/intent/compose?text={q(SHARE_TEXT + ' ' + PETITION)}"),
@@ -38,8 +47,8 @@ SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(P
          ("Gmail", f"https://mail.google.com/mail/?view=cm&fs=1&su={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
          ("Outlook", f"https://outlook.office.com/mail/deeplink/compose?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
          ("Email app", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
-sharebar = " ".join(f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"') + f'>{n}</a>' for n, h in SHARE) + \
-    f' <button class="sh" type="button" id="cp" data-url="{PETITION}">Copy link</button>'
+sharebar = " ".join(f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"') + f'>{ICONS.get(n, ICONS["mail"])}{n}</a>' for n, h in SHARE) + \
+    f' <button class="sh" type="button" id="cp" data-url="{PETITION}">{ICONS["link"]}<span>Copy link</span></button>'
 e = lambda s: html.escape(s, quote=False)
 fmt = "%Y-%m-%d %H:%M:%S"
 # Fixed layout of the public_counts tab (see the automation plan).
@@ -105,7 +114,7 @@ p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;font-weight:400;width:46%;padding:3px 10px 3px 0}}
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
-.share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}}
+.share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}} .sh svg{{vertical-align:-3px;margin-right:6px}}
 svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
@@ -124,7 +133,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science". "Not at UCLA" is the form's choice for people outside UCLA, not a department.</p>
 <h2>About this page</h2>
 <p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals only. Signatures are personal; affiliations do not imply institutional endorsement.</p>
-<script>document.getElementById("cp").addEventListener("click",function(){{var b=this,u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.textContent="Copied"}},function(){{window.location.href=u}})}});</script>
+<script>document.getElementById("cp").addEventListener("click",function(){{var b=this,u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}});</script>
 </body></html>"""
 
 # Guard: counts only. Nothing under MIN, no email address, sums agree.
