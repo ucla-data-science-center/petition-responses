@@ -48,7 +48,7 @@ SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(P
          ("Outlook", f"https://outlook.office.com/mail/deeplink/compose?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
          ("Email app", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
 sharebar = " ".join(f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"') + f'>{ICONS.get(n, ICONS["mail"])}{n}</a>' for n, h in SHARE) + \
-    f' <button class="sh" type="button" id="cp" data-url="{PETITION}">{ICONS["link"]}<span>Copy link</span></button>'
+    f' <button class="sh cp" type="button" data-url="{PETITION}">{ICONS["link"]}<span>Copy link</span></button>'
 e = lambda s: html.escape(s, quote=False)
 fmt = "%Y-%m-%d %H:%M:%S"
 # Fixed layout of the public_counts tab (see the automation plan).
@@ -102,6 +102,7 @@ asks = "".join(f"<li><strong>{e(m.group(1))}.</strong> {e(m.group(2))}</li>" for
 closing = next(l for l in block if l.startswith("We request a joint written response"))
 assert sum(1 for m in items if m) == 4
 
+linksbar = f'''<a href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a> · <a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · <a href="map.html">Map of responses by campus building</a>'''
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Petition to reinstate the UCLA Library Data Science Center: responses</title><style>
@@ -110,7 +111,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 body{{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:780px;margin:28px auto;padding:0 16px}}
 h1{{font-size:24px;line-height:1.25;margin:0 0 6px}} h2{{font-size:18px;margin:30px 0 8px;border-top:1px solid var(--rule);padding-top:18px}}
 p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}} li{{margin:6px 0}}
-.hero{{font-size:52px;font-weight:600;line-height:1.1;margin-top:8px}}
+footer .share{{margin-top:6px}} .hero{{font-size:52px;font-weight:600;line-height:1.1;margin-top:8px}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;font-weight:400;width:46%;padding:3px 10px 3px 0}}
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
@@ -119,7 +120,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
 <p class="sub">To: {e(to)}</p>
-<p><a href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a> · <a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · <a href="map.html">Map of responses by campus building</a></p>
+<p>{linksbar}</p>
 <p class="share"><span class="sub">Share the petition:</span> {sharebar}</p>
 <h2>Responses</h2>
 <div class="hero">{N}</div><p>signature rows as of {asof} Pacific</p>
@@ -133,7 +134,9 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science". "Not at UCLA" is the form's choice for people outside UCLA, not a department.</p>
 <h2>About this page</h2>
 <p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals only. Signatures are personal; affiliations do not imply institutional endorsement.</p>
-<script>document.getElementById("cp").addEventListener("click",function(){{var b=this,u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}});</script>
+<footer><h2>Sign, share, explore</h2><p>{linksbar}</p>
+<p class="share"><span class="sub">Share the petition:</span> {sharebar}</p></footer>
+<script>document.querySelectorAll(".cp").forEach(function(b){{b.addEventListener("click",function(){{var u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}})}});</script>
 </body></html>"""
 
 # Guard: counts only. Nothing under MIN, no email address, sums agree.
