@@ -1,0 +1,36 @@
+name: Update campus map
+
+# Once a day. Reads only the published counts-only CSV (the public_map tab). No names or
+# emails are available to this job; the build script fails if a building under 5 or an
+# email address would appear on the page.
+on:
+  schedule:
+    - cron: "40 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build map from the counts CSV
+        run: python3 scripts/build_map.py | tee build-map.log
+      - name: Commit map.html if it changed
+        run: |
+          changed=$(git status --porcelain | grep -v '^?? build-map.log$' || true)
+          if [ -z "$changed" ]; then echo "No change."; exit 0; fi
+          if [ "$(echo "$changed" | wc -l)" -ne 1 ] || ! echo "$changed" | grep -q ' map.html$'; then
+            echo "Unexpected changes, refusing to commit:"; echo "$changed"; exit 1
+          fi
+          git config user.name "petition-results-bot"
+          git config user.email "petition-results-bot@users.noreply.github.com"
+          git add map.html
+          git commit -m "Update campus map ($(date -u +%Y-%m-%d))"
+          git push
