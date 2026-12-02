@@ -21,11 +21,21 @@ IMPACT = "https://ucla-data-science-center.github.io/dsc-stats-reports/"
 import urllib.parse as U
 SHARE_TEXT = "Please sign: reinstate the UCLA Library Data Science Center and DataSquad"
 q = lambda s: U.quote(s, safe="")
+MAIL_BODY = (
+ "In August, the UCLA Library dissolved the Data Science Center as a unit and moved its staff into Research Services. "
+ "DataSquad, its paid student program on real research projects, has ended.\n\n"
+ "The Center brought together free workshops, data consulting, UCLA Dataverse, and a data archive whose history dates to 1961. "
+ "The Library says services will continue. Questions remain about how this work will be coordinated and how the archive's stewardship and curation will be maintained.\n\n"
+ "A petition asks EVCP Hunt and University Librarian Athena Jackson to reinstate the Center and DataSquad and name who is accountable for each service. "
+ "Please sign it and share it with others who care about research data support at UCLA.\n\n"
+ f"Read and sign the petition: {PETITION}\n"
+ f"The Center's work and impact: {IMPACT}\n"
+ f"History of the archive and Center: {HISTORY}\n")
 SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(PETITION)}"),
          ("X", f"https://twitter.com/intent/tweet?text={q(SHARE_TEXT)}&url={q(PETITION)}"),
          ("Bluesky", f"https://bsky.app/intent/compose?text={q(SHARE_TEXT + ' ' + PETITION)}"),
          ("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q(PETITION)}"),
-         ("Email", f"mailto:?subject={q(SHARE_TEXT)}&body={q(SHARE_TEXT + chr(10) + chr(10) + PETITION)}")]
+         ("Email", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
 sharebar = " ".join(f'<a class="sh" href="{h}" target="_blank" rel="noopener">{n}</a>' for n, h in SHARE) + \
     f' <button class="sh" type="button" id="cp" data-url="{PETITION}">Copy link</button>'
 e = lambda s: html.escape(s, quote=False)
