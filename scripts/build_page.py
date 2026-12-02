@@ -18,6 +18,26 @@ ROLES = ["UCLA faculty", "UCLA graduate student", "UCLA undergraduate student", 
 PETITION = "https://forms.gle/k6CbvuuAK4XcgagC6"
 HISTORY = "https://ucla-data-science-center.github.io/ssda-dsc-history/history.html"
 IMPACT = "https://ucla-data-science-center.github.io/dsc-stats-reports/"
+import urllib.parse as U
+SHARE_TEXT = "Please sign: reinstate the UCLA Library Data Science Center and DataSquad"
+q = lambda s: U.quote(s, safe="")
+MAIL_BODY = (
+ "In August, the UCLA Library dissolved the Data Science Center as a unit and moved its staff into Research Services. "
+ "DataSquad, its paid student program on real research projects, has ended.\n\n"
+ "The Center brought together free workshops, data consulting, UCLA Dataverse, and a data archive whose history dates to 1961. "
+ "The Library says services will continue. Questions remain about how this work will be coordinated and how the archive's stewardship and curation will be maintained.\n\n"
+ "A petition asks EVCP Hunt and University Librarian Athena Jackson to reinstate the Center and DataSquad and name who is accountable for each service. "
+ "Please sign it and share it with others who care about research data support at UCLA.\n\n"
+ f"Read and sign the petition: {PETITION}\n"
+ f"The Center's work and impact: {IMPACT}\n"
+ f"History of the archive and Center: {HISTORY}\n")
+SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(PETITION)}"),
+         ("X", f"https://twitter.com/intent/tweet?text={q(SHARE_TEXT)}&url={q(PETITION)}"),
+         ("Bluesky", f"https://bsky.app/intent/compose?text={q(SHARE_TEXT + ' ' + PETITION)}"),
+         ("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q(PETITION)}"),
+         ("Email", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
+sharebar = " ".join(f'<a class="sh" href="{h}" target="_blank" rel="noopener">{n}</a>' for n, h in SHARE) + \
+    f' <button class="sh" type="button" id="cp" data-url="{PETITION}">Copy link</button>'
 e = lambda s: html.escape(s, quote=False)
 fmt = "%Y-%m-%d %H:%M:%S"
 # Fixed layout of the public_counts tab (see the automation plan).
@@ -83,11 +103,13 @@ p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;font-weight:400;width:46%;padding:3px 10px 3px 0}}
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
+.share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}}
 svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
 <p class="sub">To: {e(to)}</p>
 <p><a href="{PETITION}">Read and sign the petition</a> · <a href="{HISTORY}">History of the Center</a> · <a href="{IMPACT}">Service and impact</a></p>
+<p class="share"><span class="sub">Share the petition:</span> {sharebar}</p>
 <h2>Responses</h2>
 <div class="hero">{N}</div><p>signature rows as of {asof} Pacific</p>
 <p class="sub">Rows are as submitted and have not yet been checked for duplicates or test entries.</p>
@@ -100,6 +122,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science". "Not at UCLA" is the form's choice for people outside UCLA, not a department.</p>
 <h2>About this page</h2>
 <p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals only. Signatures are personal; affiliations do not imply institutional endorsement.</p>
+<script>document.getElementById("cp").addEventListener("click",function(){{var b=this,u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.textContent="Copied"}},function(){{window.location.href=u}})}});</script>
 </body></html>"""
 
 # Guard: counts only. Nothing under MIN, no email address, sums agree.
