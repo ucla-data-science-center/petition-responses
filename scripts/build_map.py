@@ -4,7 +4,7 @@ Reads the published CSV of the public_map tab (URL or local path). Rule: a build
 holds MIN or more signatures; smaller buildings roll into a zone circle. No names, no emails."""
 import csv, io, json, html, pathlib, re, sys, urllib.request, datetime as dt
 H = pathlib.Path(__file__).resolve().parent
-SRC = sys.argv[1] if len(sys.argv) > 1 else "PUBLIC_MAP_CSV_URL_NOT_SET"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "https://docs.google.com/spreadsheets/d/e/2PACX-1vQBuWSTHsvk3PeY3zCp7Y_KKMBRY-OC2bWhlS_jnrRk7PW5K9rw4EVaYCUOLkfFNX04mqrSDezJ2ZLj/pub?gid=1632362181&single=true&output=csv"
 OUTP = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else H.parent / "map.html"
 MIN = 5
 raw = (urllib.request.urlopen(SRC, timeout=60).read().decode("utf-8") if SRC.startswith("http") else open(SRC, encoding="utf-8").read())
