@@ -52,10 +52,10 @@ h1{{font-size:22px;line-height:1.25;margin:0 0 6px}}.sub{{color:var(--sub);font-
 <p class="sub">Signature rows by building of the signer's department, through {e(asof)}. A building appears when it holds {MIN} or more rows. This is a map of departments, not of people. <a href="index.html">Back to totals</a></p>
 <div id="map"></div>
 <p>{shown} of {N} rows are on the map. {unmapped + other} are from other UCLA units or departments not shown here, and {outside} are from outside UCLA.</p>
-<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. Rows are as submitted and not yet checked for duplicates. Map data © OpenStreetMap contributors.</p>
+<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. Rows are as submitted and not yet checked for duplicates. Map © OpenStreetMap contributors, © CARTO.</p>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>var D={json.dumps(data)};var m=L.map("map",{{scrollWheelZoom:false}}).setView([34.0705,-118.4421],16);
-L.tileLayer("https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png",{{maxZoom:19,attribution:"© OpenStreetMap"}}).addTo(m);
+L.tileLayer("https://{{s}}.basemaps.cartocdn.com/light_all/{{z}}/{{x}}/{{y}}{{r}}.png",{{subdomains:"abcd",maxZoom:19,attribution:"© OpenStreetMap contributors © CARTO"}}).addTo(m);
 function esc(s){{var d=document.createElement("div");d.textContent=s;return d.innerHTML}}
 D.forEach(function(p){{var c=L.circleMarker([p.lat,p.lon],{{radius:6+Math.sqrt(p.n)*3.2,color:"#1c5cab",weight:2,fillColor:"#2a78d6",fillOpacity:.55}}).addTo(m);
 var h='<div class="t"><b>'+esc(p.title)+": "+p.n+" rows</b>"+p.deps.map(function(x){{return"<span>"+esc(x.d)+": "+x.n+"</span>"}}).join("")+"</div>";c.bindTooltip(h,{{sticky:true}});c.bindPopup(h)}});</script>
