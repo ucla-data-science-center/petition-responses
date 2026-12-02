@@ -1,0 +1,37 @@
+name: Update petition response totals
+
+# Reads only the published counts-only CSV (the public_counts tab). No names or
+# emails are available to this job, and the build script fails if a count under 5
+# or an email address would appear on the page.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-totals
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build page from the counts CSV
+        run: python3 scripts/build_page.py | tee build.log
+      - name: Commit index.html if it changed
+        run: |
+          rm -f build.log.tmp
+          changed=$(git status --porcelain | grep -v '^?? build.log$' || true)
+          if [ -z "$changed" ]; then echo "No change."; exit 0; fi
+          if [ "$(echo "$changed" | wc -l)" -ne 1 ] || ! echo "$changed" | grep -q ' index.html$'; then
+            echo "Unexpected changes, refusing to commit:"; echo "$changed"; exit 1
+          fi
+          git config user.name "petition-results-bot"
+          git config user.email "petition-results-bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "Update petition response totals ($(head -1 build.log | cut -d'|' -f2 | sed 's/^ as of //;s/ *$//'))"
+          git push
