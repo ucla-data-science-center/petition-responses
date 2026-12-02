@@ -119,7 +119,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
 <p class="sub">To: {e(to)}</p>
-<p><a href="{PETITION}">Read and sign the petition</a> · <a href="{HISTORY}">History of the Center</a> · <a href="{IMPACT}">Service and impact</a> · <a href="map.html">Campus map</a></p>
+<p><a href="{PETITION}">Read and sign the petition</a> · <a href="{HISTORY}">History of the Center</a> · <a href="{IMPACT}">Service and impact</a> · <a href="map.html">Map of responses by campus building</a></p>
 <p class="share"><span class="sub">Share the petition:</span> {sharebar}</p>
 <h2>Responses</h2>
 <div class="hero">{N}</div><p>signature rows as of {asof} Pacific</p>
