@@ -134,16 +134,15 @@ td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(-
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
 .share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}} .sh svg{{width:16px;height:16px;vertical-align:-3px;margin-right:6px}}
 .jump{{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}} [id]{{scroll-margin-top:12px}} a:focus-visible,button:focus-visible{{outline:2px solid var(--link);outline-offset:2px}}
+.btn{{display:inline-block;background:var(--link);color:var(--bg);font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none;margin-top:6px}} .btn:hover{{opacity:.88}} .cta{{margin:14px 0 0}}
 blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid var(--bar)}} cite{{display:block;color:var(--sub);font-size:14px;font-style:normal;margin-top:4px}}
 svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
 <p class="sub">To: {e(to)}</p>
-<p>{linksbar}</p>
-<p class="share"><span class="sub">Share the petition:</span> {sharebar}</p>
+<p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
 <nav class="jump" aria-label="On this page"><a href="#count">Count</a>{jq}<a href="#roles">Who signed</a><a href="#running">Over time</a><a href="#departments">Departments</a><a href="#requests">The requests</a><a href="#sign">Sign</a></nav>
-<h2 id="count">Responses</h2>
-<div class="hero">{N}</div><p>signature rows as of {asof} Pacific</p>
+<div class="hero" id="count">{N}</div><p>signature rows as of {asof} Pacific</p>
 <p class="sub">Rows are as submitted and have not yet been checked for duplicates or test entries.</p>
 {quotes_html}
 <h2 id="roles">Rows by relationship to UCLA or the Center</h2>{bars(roles)}
