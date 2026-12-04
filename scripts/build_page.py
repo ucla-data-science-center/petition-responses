@@ -47,8 +47,12 @@ SHARE = [("LinkedIn", f"https://www.linkedin.com/sharing/share-offsite/?url={q(P
          ("Gmail", f"https://mail.google.com/mail/?view=cm&fs=1&su={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
          ("Outlook", f"https://outlook.office.com/mail/deeplink/compose?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}"),
          ("Email app", f"mailto:?subject={q(SHARE_TEXT)}&body={q(MAIL_BODY)}")]
-sharebar = " ".join(f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"') + f'>{ICONS.get(n, ICONS["mail"])}{n}</a>' for n, h in SHARE) + \
+def _share(n, h):
+    return (f'<a class="sh" href="{html.escape(h)}"' + ('' if h.startswith("mailto:") else ' target="_blank" rel="noopener"')
+            + f'>{ICONS.get(n, ICONS["mail"])}{n}</a>')
+sharebar_primary = _share(*next(x for x in SHARE if x[0] == "Email app")) + \
     f' <button class="sh cp" type="button" data-url="{PETITION}">{ICONS["link"]}<span>Copy link</span></button>'
+sharebar_more = " ".join(_share(n, h) for n, h in SHARE if n != "Email app")
 e = lambda s: html.escape(s, quote=False)
 fmt = "%Y-%m-%d %H:%M:%S"
 # Fixed layout of the public_counts tab (see the automation plan).
@@ -71,8 +75,11 @@ start = next(r for r in range(len(G)) if cell(r, 0).startswith("department or sc
 units = []
 while cell(start, 0):
     units.append((cell(start, 0), int(cell(start, 1)))); start += 1
-units = sorted([(k, n) for k, n in units if n >= MIN], key=lambda kv: (-kv[1], kv[0]))
-covered = sum(n for _, n in units); rest = N - covered
+EXT = "Not at UCLA / External partner or supporter"
+ext_n = sum(n for k, n in units if k == EXT)
+ext_show = ext_n if ext_n >= MIN else 0          # a group under MIN is not shown on its own
+units = sorted([(k, n) for k, n in units if n >= MIN and k != EXT], key=lambda kv: (-kv[1], kv[0]))
+covered = sum(n for _, n in units); rest = N - covered - ext_show
 days = {dt.date.fromisoformat(cell(r, 3)): int(cell(r, 4)) for r in range(len(G)) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cell(r, 3))}
 span = [first.date() + dt.timedelta(i) for i in range((last.date() - first.date()).days + 1)]
 total = 0; running = []
@@ -85,15 +92,29 @@ def bars(items):
         f'<tr title="{e(k)}: {n}"><th scope="row">{e(k)}</th><td><span class="bar" style="width:{n/top*82:.1f}%"></span><b>{n}</b></td></tr>'
         for k, n in items) + "</table>"
 
-def columns(items):
-    n = len(items); w = 760 / n
-    out = ['<svg viewBox="0 0 760 210" role="img" aria-label="Running total of signature rows by day">']
-    for i, (d, v) in enumerate(items):
-        h = v / items[-1][1] * 150; x = i * w + 2; y = 180 - h
-        out.append(f'<path class="col" d="M{x:.1f} 180V{y+4:.1f}q0-4 4-4h{w-12:.1f}q4 0 4 4V180z"><title>{d:%b %-d}: {v} rows in total</title></path>')
-        if i in (0, n - 1) or i == n // 2:
-            out.append(f'<text x="{x+(w-4)/2:.1f}" y="{y-6:.1f}" class="v">{v}</text><text x="{x+(w-4)/2:.1f}" y="198" class="d">{d:%b %-d}</text>')
-    return "".join(out) + '<line x1="0" x2="760" y1="180.5" y2="180.5"/></svg>'
+def line(items):
+    """Unsmoothed cumulative line: zero-based scale, three y ticks, endpoint label, text description."""
+    n = len(items); top = items[-1][1]
+    ymax = max(50, -(-top // 50) * 50)
+    x0, x1, y0, y1 = 46, 736, 180, 26
+    X = lambda i: x0 + (x1 - x0) * (i / (n - 1) if n > 1 else 1)
+    Y = lambda v: y0 - v / ymax * (y0 - y1)
+    desc = f"Total form submissions by day, from {items[0][0]:%b %-d} ({items[0][1]}) to {items[-1][0]:%b %-d} ({top})."
+    out = [f'<svg viewBox="0 0 760 214" role="img" aria-label="{e(desc)}">']
+    for v in (0, ymax // 2, ymax):
+        out.append(f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/><text x="{x0-6}" y="{Y(v)+4:.1f}" class="d y">{v}</text>')
+    pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(items))
+    out.append(f'<polyline class="ln" points="{pts}"/>')
+    out.append(f'<circle class="pt" cx="{X(n-1):.1f}" cy="{Y(top):.1f}" r="4"/><text x="{X(n-1)-4:.1f}" y="{Y(top)-9:.1f}" class="v y">{top}</text>')
+    for i in sorted({0, n // 2, n - 1}):
+        out.append(f'<text x="{X(i):.1f}" y="204" class="d">{items[i][0]:%b %-d}</text>')
+    return "".join(out) + "</svg>", desc
+
+def daily_table(items):
+    rows = "".join(f'<tr><th scope="row">{d:%b %-d}{" (partial day)" if i == len(items) - 1 else ""}</th><td>{v}</td><td>+{v - (items[i-1][1] if i else 0)}</td></tr>'
+                   for i, (d, v) in enumerate(items))
+    return ('<details class="more"><summary>View daily totals</summary><table class="plain"><caption class="sub">Cumulative form submissions at the end of each day, and new that day.</caption>'
+            '<thead><tr><th scope="col">Date</th><th scope="col">Total</th><th scope="col">New</th></tr></thead><tbody>' + rows + '</tbody></table></details>')
 
 to = re.search(r"^To: (.+)$", VERBATIM, re.M).group(1)
 block = VERBATIM.split("\nWe request:\n", 1)[1].split("\nSignature\n", 1)[0].strip().split("\n")
@@ -116,12 +137,35 @@ quotes_html = ""
 jq = ""
 if quotes:
     jq = '<a href="#quotes">What signers say</a>'
-    quotes_html = '<h2 id="quotes">What signers say</h2>' + "".join(f'<blockquote>{e(q)}<cite>{e(lab)}</cite></blockquote>' for lab, q in quotes) + \
+    bq = lambda items: "".join(f'<blockquote>{e(t)}<cite>{e(lab)}</cite></blockquote>' for lab, t in items)
+    more_q = (f'<details class="more"><summary>More comments ({len(quotes) - 3})</summary>{bq(quotes[3:])}</details>' if len(quotes) > 3 else "")
+    quotes_html = '<h2 id="quotes">What signers say</h2>' + bq(quotes[:3]) + more_q + \
         '<p class="sub">From an optional comment box on the form. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
         f' To have a comment removed, <a href="{REMOVAL_URL}" target="_blank" rel="noopener">open a removal request</a> (public; no name needed)' + \
         (f' or write to {e(CONTACT)}' if CONTACT else "") + ".</p>"
 
-linksbar = f'''<a href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a> · <a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · <a href="map.html">Map of responses by campus building</a>'''
+MAPLINK = '<a href="map.html">Map of submissions by campus building</a> (updated daily, so it can trail the total above)'
+bg = f'<a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · {MAPLINK}'
+CONTEXT = ("On August 24 the UCLA Library dissolved the Data Science Center as a unit and moved its staff into Research Services. "
+           "DataSquad, its paid student research and training program, has ended as a coordinated program. "
+           "The petition asks the EVCP and University Librarian to reinstate the Center and DataSquad and to name who is accountable for each service.")
+CSS2 = """
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:var(--bg);padding:6px 10px;border:2px solid var(--link);z-index:9}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lede{font-size:17px;margin:12px 0 0}
+details.more{margin:10px 0}details.more summary{cursor:pointer;color:var(--link);font-size:15px}
+.ln{fill:none;stroke:var(--bar);stroke-width:2.5;stroke-linejoin:round}.pt{fill:var(--bar)}svg .y{text-anchor:end}
+table.plain{margin-top:8px}table.plain th,table.plain td{white-space:normal;padding:3px 10px 3px 0;text-align:left}table.plain thead th{font-weight:600;border-bottom:1px solid var(--rule)}table.plain td{font-variant-numeric:tabular-nums}
+@media (max-width:560px){table:not(.plain),table:not(.plain) tbody,table:not(.plain) tr,table:not(.plain) th,table:not(.plain) td{display:block;width:auto}table:not(.plain) th{padding:8px 0 0}table:not(.plain) td{white-space:normal;padding-bottom:2px}.hero{font-size:44px}.btn{display:block;text-align:center}}
+"""
+JS = """document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var u=b.dataset.url,s=document.getElementById("cpstat");
+function ok(){b.lastChild.textContent="Copied";s.className="sr";s.textContent="Link copied to the clipboard."}
+function no(){s.className="sub";s.textContent="Could not copy automatically. Select and copy this link: "+u}
+try{navigator.clipboard.writeText(u).then(ok,no)}catch(x){no()}})});"""
+line_svg, line_desc = line(running)
+dept_note = (f'<p>This chart shows {covered} of {N} form submissions: UCLA departments or schools with {MIN} or more. '
+             + (f'{ext_show} are from outside UCLA, which is not a department. ' if ext_show else '')
+             + f'The other {rest} are in answers with fewer than {MIN} each, or have no specific department.</p>')
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Petition to reinstate the UCLA Library Data Science Center: responses</title><style>
@@ -135,35 +179,43 @@ table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
 .share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}} .sh svg{{width:16px;height:16px;vertical-align:-3px;margin-right:6px}}
-.jump{{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}} [id]{{scroll-margin-top:12px}} a:focus-visible,button:focus-visible{{outline:2px solid var(--link);outline-offset:2px}}
+.jump{{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}} [id]{{scroll-margin-top:12px}} a:focus-visible,button:focus-visible,summary:focus-visible{{outline:2px solid var(--link);outline-offset:2px}}
 .btn{{display:inline-block;background:var(--link);color:var(--bg);font-weight:600;padding:10px 18px;border-radius:8px;text-decoration:none;margin-top:6px}} .btn:hover{{opacity:.88}} .cta{{margin:14px 0 0}}
 blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid var(--bar)}} cite{{display:block;color:var(--sub);font-size:14px;font-style:normal;margin-top:4px}}
-svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
-</style></head><body>
+svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
+{CSS2}</style></head><body>
+<a class="skip" href="#main">Skip to the results</a>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
 <p class="sub">To: {e(to)}</p>
+<p class="lede">{e(CONTEXT)}</p>
 <p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
-<nav class="jump" aria-label="On this page"><a href="#count">Count</a>{jq}<a href="#roles">Who signed</a><a href="#running">Over time</a><a href="#departments">Departments</a><a href="#requests">The requests</a><a href="#sign">Sign</a></nav>
-<div class="hero" id="count">{N}</div><p>signature rows as of {asof} Pacific</p>
-<p class="sub">Rows are as submitted and have not yet been checked for duplicates or test entries.</p>
+<nav class="jump" aria-label="On this page"><a href="#count">Overview</a>{jq}<a href="#roles">By relationship</a><a href="#running">Running total</a><a href="#departments">Departments</a><a href="#requests">Requests</a><a href="#sign">Sign</a></nav>
+<main id="main">
+<div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific</p>
+<p class="sub">Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
 {quotes_html}
-<h2 id="roles">Rows by relationship to UCLA or the Center</h2>{bars(roles)}
-<h2 id="running">Running total</h2>{columns(running)}<p class="sub">Total rows at the end of each day. The latest day may be incomplete.</p>
-<h2 id="departments">Departments and schools with {MIN} or more rows</h2>
-<p>This chart shows {covered} of {N} rows. The other {rest} are in answers with fewer than {MIN} rows each, or have no specific department.</p>
+<h2 id="roles">Submissions by relationship to UCLA or the Center</h2>{bars(roles)}
+<h2 id="running">Running total</h2>{line_svg}<p class="sub">Total form submissions at the end of each day. The latest day may be incomplete.</p>{daily_table(running)}
+<h2 id="departments">Departments and schools with {MIN} or more submissions</h2>
+{dept_note}
 {bars(units)}
-<p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science". "Not at UCLA" is the form's choice for people outside UCLA, not a department.</p>
+<p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science".</p>
 <h2 id="requests">What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
 <h2 id="about">About this page</h2>
-<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals only. Signatures are personal; affiliations do not imply institutional endorsement.</p>
-<footer><h2 id="sign">Sign, share, explore</h2><p>{linksbar}</p>
-<p class="share"><span class="sub">Share the petition:</span> {sharebar}</p></footer>
-<script>document.querySelectorAll(".cp").forEach(function(b){{b.addEventListener("click",function(){{var u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}})}});</script>
+<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals and a few approved comments. Signatures are personal; affiliations do not imply institutional endorsement.</p>
+</main>
+<footer><h2 id="sign">Sign and share</h2>
+<p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
+<p class="share"><span class="sub">Share it:</span> {sharebar_primary}</p>
+<details class="more"><summary>More ways to share</summary><p class="share">{sharebar_more}</p></details>
+<p id="cpstat" class="sr" role="status" aria-live="polite"></p>
+<h2>Background</h2><p>{bg}</p></footer>
+<script>{JS}</script>
 </body></html>"""
 
 # Guard: counts only; quotes come from the approved file. Nothing under MIN, no email address, sums agree.
 assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page), "an email address is in the page"
 assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
-assert sum(n for _, n in roles) == N == covered + rest == running[-1][1], "totals disagree"
+assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
 OUTP.write_text(page)
 print("rows", N, "| as of", asof, "| roles", len(roles), "| departments", len(units), "covering", covered)

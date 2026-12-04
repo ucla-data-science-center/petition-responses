@@ -4,12 +4,12 @@ Public totals for the petition to reinstate the UCLA Library Data Science Center
 
 Live page: https://ucla-data-science-center.github.io/petition-responses/
 
-This is a static page built by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows counts and a few approved, anonymized quotes.
+This is a static page built by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows counts of form submissions and a few approved, anonymized quotes.
 
 ## What it shows
 
 * **Totals page (`index.html`):** the number of signature rows, rows by relationship to UCLA or the Center, a running total by day, and departments or schools with five or more rows. Updated hourly.
-* **Campus map (`map.html`):** signature rows by the building of the signer's department. A building appears only with five or more rows. Hovering lists its departments with counts. Updated once a day.
+* **Campus map (`map.html`):** form submissions by the building of the signer's department, with a size legend and a list of the same counts for keyboard and screen-reader use. A building appears only with five or more rows. Hovering lists its departments with counts. Updated once a day.
 
 ## Privacy rules
 
