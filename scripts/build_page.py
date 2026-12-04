@@ -112,8 +112,10 @@ for ln in (H / "quotes.txt").read_text(encoding="utf-8").splitlines():
         assert lab in QUOTE_LABELS, "quote label not allowed: " + lab
         quotes.append((lab, q))
 quotes_html = ""
+jq = ""
 if quotes:
-    quotes_html = "<h2>What signers say</h2>" + "".join(f'<blockquote>{e(q)}<cite>{e(lab)}</cite></blockquote>' for lab, q in quotes) + \
+    jq = '<a href="#quotes">What signers say</a>'
+    quotes_html = '<h2 id="quotes">What signers say</h2>' + "".join(f'<blockquote>{e(q)}<cite>{e(lab)}</cite></blockquote>' for lab, q in quotes) + \
         '<p class="sub">From an optional comment box on the form. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
         (f' To have a comment removed, write to {e(CONTACT)}.' if CONTACT else "") + "</p>"
 
@@ -131,6 +133,7 @@ table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
 .share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}} .sh svg{{width:16px;height:16px;vertical-align:-3px;margin-right:6px}}
+.jump{{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}} [id]{{scroll-margin-top:12px}} a:focus-visible,button:focus-visible{{outline:2px solid var(--link);outline-offset:2px}}
 blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid var(--bar)}} cite{{display:block;color:var(--sub);font-size:14px;font-style:normal;margin-top:4px}}
 svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
 </style></head><body>
@@ -138,20 +141,21 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <p class="sub">To: {e(to)}</p>
 <p>{linksbar}</p>
 <p class="share"><span class="sub">Share the petition:</span> {sharebar}</p>
-<h2>Responses</h2>
+<nav class="jump" aria-label="On this page"><a href="#count">Count</a>{jq}<a href="#roles">Who signed</a><a href="#running">Over time</a><a href="#departments">Departments</a><a href="#requests">The requests</a><a href="#sign">Sign</a></nav>
+<h2 id="count">Responses</h2>
 <div class="hero">{N}</div><p>signature rows as of {asof} Pacific</p>
 <p class="sub">Rows are as submitted and have not yet been checked for duplicates or test entries.</p>
-<h2>What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
-<h2>Rows by relationship to UCLA or the Center</h2>{bars(roles)}
 {quotes_html}
-<h2>Running total</h2>{columns(running)}<p class="sub">Total rows at the end of each day. The latest day may be incomplete.</p>
-<h2>Departments and schools with {MIN} or more rows</h2>
+<h2 id="roles">Rows by relationship to UCLA or the Center</h2>{bars(roles)}
+<h2 id="running">Running total</h2>{columns(running)}<p class="sub">Total rows at the end of each day. The latest day may be incomplete.</p>
+<h2 id="departments">Departments and schools with {MIN} or more rows</h2>
 <p>This chart shows {covered} of {N} rows. The other {rest} are in answers with fewer than {MIN} rows each, or have no specific department.</p>
 {bars(units)}
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science". "Not at UCLA" is the form's choice for people outside UCLA, not a department.</p>
-<h2>About this page</h2>
+<h2 id="requests">What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
+<h2 id="about">About this page</h2>
 <p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals only. Signatures are personal; affiliations do not imply institutional endorsement.</p>
-<footer><h2>Sign, share, explore</h2><p>{linksbar}</p>
+<footer><h2 id="sign">Sign, share, explore</h2><p>{linksbar}</p>
 <p class="share"><span class="sub">Share the petition:</span> {sharebar}</p></footer>
 <script>document.querySelectorAll(".cp").forEach(function(b){{b.addEventListener("click",function(){{var u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}})}});</script>
 </body></html>"""
