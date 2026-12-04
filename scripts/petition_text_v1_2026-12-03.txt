@@ -1,0 +1,47 @@
+Title: Reinstate the UCLA Library Data Science Center
+To: Darnell Hunt, Executive Vice Chancellor and Provost; Athena Jackson, University Librarian
+Copy: Academic Senate Committee on Library and Scholarly Communication (COLASC)
+
+We ask Executive Vice Chancellor and Provost Darnell Hunt and University Librarian Athena Jackson to name who is accountable for each research-data and data-science service the Data Science Center (DSC) provided, to state what continues and when it will be reviewed, and to reinstate the DSC as a functioning unit within UCLA Library, with the DataSquad, a director, dedicated staff and resources, and authority to lead its research and teaching programs.
+
+The DSC carried forward 65 years of research-data stewardship at UCLA, beginning with the Social Science Data Archive in 1961. Across generations of researchers, this program built expertise, preserved research data, and helped faculty and students find, understand, and use it. The DSC expanded that work through computational consulting, instruction, emerging technologies, and student research training. Through the DataSquad, undergraduate and graduate students learned beside specialists on real research projects every week, from cleaning data through analysis and deposit. A general consulting desk does not offer that mentored project work. Reinstatement would preserve this accumulated institutional knowledge and provide a foundation for meeting new research needs.
+
+The Library has stated that services continue, and its spokesperson told the Daily Bruin on Oct. 26 that Research Services staff will continue to manage the UCLA Dataverse. It has not named who is accountable for curation, preservation, and access decisions for the research data UCLA holds, or who has the archival expertise to make them. The UC Research Data Policy, in effect since July 2022, makes the Vice Chancellor for Research or a designee responsible for implementing and overseeing it, including compliance guidance. It does not say who the designee is. Dissolving the DSC puts at risk a 65-year chain of stewardship that connected support for current research with preserving data for future researchers. That expertise and institutional knowledge live in people and in how they work. They do not move with a platform. The reorganization folds a program responsible for both research assistance and the continuing care of research data into a department organized around research services, without explaining how its archival mission, leadership, and responsibilities will be sustained. Decisions that reshape research and teaching services should be made with the faculty, students, and staff who rely on them.
+
+Background and impact documentation:
+• 65-Year Archive & DSC History (1961–2026): https://ucla-data-science-center.github.io/ssda-dsc-history/history.html
+• DSC Service Statistics & Research Enabled: https://ucla-data-science-center.github.io/dsc-stats-reports/
+
+We request:
+
+1. Transparency now: Name who is accountable for each service the DSC provided, including UCLA Dataverse curation and preservation, repository and data memberships, restricted-data access, geospatial data, and the DataSquad. State what continues, who decided, who was consulted, what budget reduction (if any) the change responds to, and when each service will be reviewed, with faculty, students, and staff taking part in that review.
+2. A functioning center: Reinstate the DSC as an identifiable unit, with a director who has clear responsibility and authority over its staff, budget, services, and programs.
+3. Dedicated staff and resources: Provide staffing and resources for coordinated data stewardship (including curation, deposit preparation, and preservation support for datasets deposited in repositories such as Dryad and ICPSR), repository and restricted-data support, research consulting, instruction, and 3D research services.
+4. Student research training: Reinstate DataSquad as a coordinated student research and training program with staff mentorship.
+
+We request a joint written response from Hunt and Jackson by Friday, December 18, 2026, naming who is accountable for each service, committing to reinstatement, and providing an implementation timetable. We also ask COLASC to consider this request through its committee process and advise the Library administration on the stewardship and service-continuity issues it raises.
+
+Signature
+I support the request above and sign in a personal capacity. Affiliations identify signers; they do not imply institutional endorsement.
+
+Name:
+UCLA department or school: (Dropdown: "Not at UCLA / External partner or supporter", "Other UCLA department, center, or unit (specify below)", plus 208 UCLA departments)
+External institution / organization, other UCLA unit, or title:
+Primary relationship to UCLA or the DSC — select one:
+- UCLA faculty
+- UCLA graduate student
+- UCLA undergraduate student
+- UCLA staff / librarian
+- UCLA alum
+- External academic, library, or research partner (other UC, repository, colleague)
+- Other outside supporter
+- Other: [fill-in]
+Email (not shared; used only to verify your signature):
+Optional — service used and approximate year(s):
+
+Permissions and handling
+By signing, you agree that your name and affiliation will be included in the signer list delivered to Hunt and Jackson. Email addresses are not shared, and the signer list is not posted publicly.
+
+Designated custodians: UC-AFT and Tim Dennis
+
+Custodians will review and verify signatures, remove duplicates, and report aggregate counts by primary relationship. Names and affiliations will be shared only with Hunt and Jackson. Email addresses will not be published or shared.

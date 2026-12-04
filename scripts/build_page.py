@@ -202,6 +202,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science".</p>
 <h2 id="requests">What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
 <h2 id="about">About this page</h2>
+<p class="sub" id="changes"><strong>Changes to this petition.</strong> December 4, 2026: the signer list is delivered in an initial delivery (December 10) and later supplemental deliveries, and the response date moved from December 18, 2026 to January 22, 2027, after the winter campus closure. Comments in the optional box may appear on this page, without names. <a href="scripts/petition_text_v1_2026-12-03.txt">The earlier text, as signed through December 3</a>.</p>
 <p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals and a few approved comments. Signatures are personal; affiliations do not imply institutional endorsement.</p>
 </main>
 <footer><h2 id="sign">Sign and share</h2>

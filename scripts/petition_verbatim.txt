@@ -11,6 +11,7 @@ The Library has stated that services continue, and its spokesperson told the Dai
 Background and impact documentation:
 • 65-Year Archive & DSC History (1961–2026): https://ucla-data-science-center.github.io/ssda-dsc-history/history.html
 • DSC Service Statistics & Research Enabled: https://ucla-data-science-center.github.io/dsc-stats-reports/
+• Live results (counts and anonymous comments): https://ucla-data-science-center.github.io/petition-responses/
 
 We request:
 
@@ -19,7 +20,7 @@ We request:
 3. Dedicated staff and resources: Provide staffing and resources for coordinated data stewardship (including curation, deposit preparation, and preservation support for datasets deposited in repositories such as Dryad and ICPSR), repository and restricted-data support, research consulting, instruction, and 3D research services.
 4. Student research training: Reinstate DataSquad as a coordinated student research and training program with staff mentorship.
 
-We request a joint written response from Hunt and Jackson by Friday, December 18, 2026, naming who is accountable for each service, committing to reinstatement, and providing an implementation timetable. We also ask COLASC to consider this request through its committee process and advise the Library administration on the stewardship and service-continuity issues it raises.
+We request a joint written response from Hunt and Jackson by Friday, January 22, 2027, following the winter campus closure, naming who is accountable for each service, committing to reinstatement, and providing an implementation timetable. The first signer list, with signatures received through Wednesday, December 9, 2026, will be delivered on Thursday, December 10, 2026. The petition remains open, and later signatures will be delivered in supplemental deliveries. We also ask COLASC to consider this request through its committee process and advise the Library administration on the stewardship and service-continuity issues it raises.
 
 Signature
 I support the request above and sign in a personal capacity. Affiliations identify signers; they do not imply institutional endorsement.
@@ -40,8 +41,10 @@ Email (not shared; used only to verify your signature):
 Optional — service used and approximate year(s):
 
 Permissions and handling
-By signing, you agree that your name and affiliation will be included in the signer list delivered to Hunt and Jackson. Email addresses are not shared, and the signer list is not posted publicly.
+By signing, you agree that your name and affiliation will be included in the signer list delivered to Hunt and Jackson, in an initial delivery and in later supplemental deliveries. Email addresses are not shared, and the signer list is not posted publicly.
 
 Designated custodians: UC-AFT and Tim Dennis
 
-Custodians will review and verify signatures, remove duplicates, and report aggregate counts by primary relationship. Names and affiliations will be shared only with Hunt and Jackson. Email addresses will not be published or shared.
+Custodians will review and verify signatures, remove duplicates, and report aggregate counts by primary relationship. Comments in the optional box may appear on the public results page, lightly edited and labeled only by role, without names. Names and affiliations will be shared only with Hunt and Jackson. Email addresses will not be published or shared.
+
+Update note: Updated December 4, 2026. The signer list is delivered in an initial delivery and later supplemental deliveries, and the response date moved from December 18, 2026 to January 22, 2027. The earlier text is archived at https://ucla-data-science-center.github.io/petition-responses/scripts/petition_text_v1_2026-12-03.txt

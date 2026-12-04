@@ -43,6 +43,7 @@ Both can also be run by hand from the Actions tab.
 * `scripts/department_buildings.csv`: which building and campus zone each form department maps to.
 * `scripts/campus_buildings.json`: building coordinates.
 * `scripts/petition_verbatim.txt`: the petition text shown on the page.
+* `scripts/petition_text_v1_2026-12-03.txt`: the text as signed through December 3, 2026, kept for the changes note.
 * `scripts/public_map_sample.csv`: sample counts for testing the map locally.
 
 ## Run locally
