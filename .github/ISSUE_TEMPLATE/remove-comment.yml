@@ -1,0 +1,22 @@
+name: Remove a quoted comment
+description: Ask the organizers to take a comment off the "What signers say" section.
+title: "Remove a quoted comment"
+labels: ["removal-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not put your name, email address, department or any other identifying detail in it.
+        Quote only the first few words of the comment so we can find it. We will remove it from the page and close this issue.
+  - type: input
+    id: first-words
+    attributes:
+      label: First few words of the comment
+      description: Copy the first five to eight words as shown on the page.
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else (optional)
+      description: Leave this blank if you like. Please keep it free of identifying detail.

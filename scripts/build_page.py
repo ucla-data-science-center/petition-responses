@@ -103,7 +103,8 @@ closing = next(l for l in block if l.startswith("We request a joint written resp
 assert sum(1 for m in items if m) == 4
 
 # Approved quotes (scripts/quotes.txt): hand-approved, anonymized, never read from response data.
-CONTACT = ""  # set to the organizers' address to show the removal line
+CONTACT = ""  # optional: an organizers' address, shown in addition to the removal form
+REMOVAL_URL = "https://github.com/ucla-data-science-center/petition-responses/issues/new?template=remove-comment.yml"
 QUOTE_LABELS = {"UCLA faculty", "UCLA graduate student", "UCLA undergraduate student", "UCLA staff", "UCLA alum", "External partner"}
 quotes = []
 for ln in (H / "quotes.txt").read_text(encoding="utf-8").splitlines():
@@ -117,7 +118,8 @@ if quotes:
     jq = '<a href="#quotes">What signers say</a>'
     quotes_html = '<h2 id="quotes">What signers say</h2>' + "".join(f'<blockquote>{e(q)}<cite>{e(lab)}</cite></blockquote>' for lab, q in quotes) + \
         '<p class="sub">From an optional comment box on the form. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
-        (f' To have a comment removed, write to {e(CONTACT)}.' if CONTACT else "") + "</p>"
+        f' To have a comment removed, <a href="{REMOVAL_URL}" target="_blank" rel="noopener">open a removal request</a> (public; no name needed)' + \
+        (f' or write to {e(CONTACT)}' if CONTACT else "") + ".</p>"
 
 linksbar = f'''<a href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a> · <a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · <a href="map.html">Map of responses by campus building</a>'''
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
