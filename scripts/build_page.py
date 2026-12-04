@@ -102,6 +102,21 @@ asks = "".join(f"<li><strong>{e(m.group(1))}.</strong> {e(m.group(2))}</li>" for
 closing = next(l for l in block if l.startswith("We request a joint written response"))
 assert sum(1 for m in items if m) == 4
 
+# Approved quotes (scripts/quotes.txt): hand-approved, anonymized, never read from response data.
+CONTACT = ""  # set to the organizers' address to show the removal line
+QUOTE_LABELS = {"UCLA faculty", "UCLA graduate student", "UCLA undergraduate student", "UCLA staff", "UCLA alum", "External partner"}
+quotes = []
+for ln in (H / "quotes.txt").read_text(encoding="utf-8").splitlines():
+    if ln.strip() and not ln.startswith("#"):
+        lab, q = [x.strip() for x in ln.split("|", 1)]
+        assert lab in QUOTE_LABELS, "quote label not allowed: " + lab
+        quotes.append((lab, q))
+quotes_html = ""
+if quotes:
+    quotes_html = "<h2>What signers say</h2>" + "".join(f'<blockquote>{e(q)}<cite>{e(lab)}</cite></blockquote>' for lab, q in quotes) + \
+        '<p class="sub">From an optional comment box on the form. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
+        (f' To have a comment removed, write to {e(CONTACT)}.' if CONTACT else "") + "</p>"
+
 linksbar = f'''<a href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a> · <a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · <a href="map.html">Map of responses by campus building</a>'''
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -116,6 +131,7 @@ table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;
 td{{white-space:nowrap}} .bar{{display:inline-block;height:14px;background:var(--bar);border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}}
 td b{{font-weight:500;font-variant-numeric:tabular-nums}} tr:hover{{background:var(--rule)}}
 .share{{margin:14px 0 0}} .sh{{display:inline-block;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:4px 10px;margin:0 4px 6px 0;text-decoration:none;cursor:pointer}} .sh:hover{{background:var(--rule)}} .sh svg{{width:16px;height:16px;vertical-align:-3px;margin-right:6px}}
+blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid var(--bar)}} cite{{display:block;color:var(--sub);font-size:14px;font-style:normal;margin-top:4px}}
 svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} svg text{{text-anchor:middle;font-size:13px}} .v{{fill:var(--ink)}} .d{{fill:var(--sub)}} svg line{{stroke:var(--rule)}}
 </style></head><body>
 <h1>Petition to reinstate the UCLA Library Data Science Center</h1>
@@ -127,6 +143,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <p class="sub">Rows are as submitted and have not yet been checked for duplicates or test entries.</p>
 <h2>What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
 <h2>Rows by relationship to UCLA or the Center</h2>{bars(roles)}
+{quotes_html}
 <h2>Running total</h2>{columns(running)}<p class="sub">Total rows at the end of each day. The latest day may be incomplete.</p>
 <h2>Departments and schools with {MIN} or more rows</h2>
 <p>This chart shows {covered} of {N} rows. The other {rest} are in answers with fewer than {MIN} rows each, or have no specific department.</p>
@@ -139,7 +156,7 @@ svg{{width:100%;height:auto}} .col{{fill:var(--bar)}} .col:hover{{opacity:.75}} 
 <script>document.querySelectorAll(".cp").forEach(function(b){{b.addEventListener("click",function(){{var u=b.dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){{b.lastChild.textContent="Copied"}},function(){{window.location.href=u}})}})}});</script>
 </body></html>"""
 
-# Guard: counts only. Nothing under MIN, no email address, sums agree.
+# Guard: counts only; quotes come from the approved file. Nothing under MIN, no email address, sums agree.
 assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page), "an email address is in the page"
 assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + rest == running[-1][1], "totals disagree"

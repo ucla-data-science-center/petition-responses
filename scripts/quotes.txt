@@ -1,0 +1,10 @@
+# Approved, anonymized quotes for the responses page. One per line: Label | quote.
+# Source: the optional comment box on the form. Wording verbatim; cuts marked [...].
+# Labels are the form's own role choices only. No names, departments, years, titles,
+# institutions or program names. Tim approves every line before it is committed.
+UCLA faculty | The center has employed our students in the DataSquad, providing them with a valuable real-life experience that was inspiring to them.
+UCLA faculty | I relied heavily on the UCLA data center staff for course projects, guest lectures, and overall expertise. [...] These are essential services for any research university that expects to be competitive nationally and internationally.
+UCLA alum | The Data Science Center was one of the instrumental sites of computational and quantitative support for my dissertation research. The librarians I met with [...] offered significant help with programming and data processing.
+UCLA alum | I credit my success at UCLA and finding a job post grad to the experience I gained while serving as a member of the DataSquad.
+UCLA staff | So many projects would not have come to fruition without the support of [the Center], especially the undergraduate student workers.
+External partner | The influence of the DSC on research is not only something felt across UCLA, but stretches across California and the United States.

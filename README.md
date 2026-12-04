@@ -4,7 +4,7 @@ Public totals for the petition to reinstate the UCLA Library Data Science Center
 
 Live page: https://ucla-data-science-center.github.io/petition-responses/
 
-This is a static page built by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows counts only.
+This is a static page built by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows counts and a few approved, anonymized quotes.
 
 ## What it shows
 
@@ -13,7 +13,8 @@ This is a static page built by the petition's organizers. It is not an official 
 
 ## Privacy rules
 
-The page publishes aggregate counts only. No names, emails, or individual affiliations are in this repository or on the page.
+The page publishes aggregate counts and a short list of hand-approved quotes (`scripts/quotes.txt`). No names, emails, or individual affiliations are in this repository or on the page.
+* Quotes come from the form's optional comment box. Each is approved by hand, carries only the form's role label (no department, years, title or program), and is lightly edited (`[...]` marks a cut). A quote is added by pull request. Nothing is read from the response data.
 
 * Roles and departments with fewer than five rows are not shown on the totals page.
 * Buildings with fewer than five rows are rolled into a campus-zone circle or left off the map.
@@ -37,6 +38,7 @@ Both can also be run by hand from the Actions tab.
 ## Files
 
 * `scripts/build_page.py`: builds the totals page from the `public_counts` CSV.
+* `scripts/quotes.txt`: the approved quotes, one `Label | quote` per line.
 * `scripts/build_map.py`: builds the campus map from the `public_map` CSV.
 * `scripts/department_buildings.csv`: which building and campus zone each form department maps to.
 * `scripts/campus_buildings.json`: building coordinates.
