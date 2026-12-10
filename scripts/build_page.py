@@ -124,9 +124,9 @@ closing = next(l for l in block if l.startswith("We request a joint written resp
 assert sum(1 for m in items if m) == 4
 
 # Approved quotes (scripts/quotes.txt): hand-approved, anonymized, never read from response data.
-CONTACT = ""  # optional: an organizers' address, shown in addition to the removal form
+CONTACT = "datascience@ucla.edu"  # private route; the public removal form stays as the alternative
 REMOVAL_URL = "https://github.com/ucla-data-science-center/petition-responses/issues/new?template=remove-comment.yml"
-QUOTE_LABELS = {"UCLA faculty", "UCLA graduate student", "UCLA undergraduate student", "UCLA staff", "UCLA alum", "External partner"}
+QUOTE_LABELS = {"UCLA faculty", "UCLA graduate student", "UCLA undergraduate student", "UCLA staff", "UCLA alum", "External partner", "Other outside supporter"}
 quotes = []
 for ln in (H / "quotes.txt").read_text(encoding="utf-8").splitlines():
     if ln.strip() and not ln.startswith("#"):
@@ -141,10 +141,10 @@ if quotes:
     more_q = (f'<details class="more"><summary>More comments ({len(quotes) - 3})</summary>{bq(quotes[3:])}</details>' if len(quotes) > 3 else "")
     quotes_html = '<h2 id="quotes">What signers say</h2>' + bq(quotes[:3]) + more_q + \
         '<p class="sub">From an optional comment box on the form. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
-        f' To have a comment removed, <a href="{REMOVAL_URL}" target="_blank" rel="noopener">open a removal request</a> (public; no name needed)' + \
-        (f' or write to {e(CONTACT)}' if CONTACT else "") + ".</p>"
+        (f' To have a comment removed, write to <a href="mailto:{e(CONTACT)}">{e(CONTACT)}</a> (private)' if CONTACT else ' To have a comment removed,') + \
+        f' or <a href="{REMOVAL_URL}" target="_blank" rel="noopener">open a removal request</a> (public; no name needed).</p>'
 
-MAPLINK = '<a href="map.html">Map of submissions by campus building</a> (updated daily, so it can trail the total above)'
+MAPLINK = '<a href="map.html">Map of submissions by campus building</a> (updated hourly)'
 bg = f'<a href="{HISTORY}" target="_blank" rel="noopener">History of the Center</a> · <a href="{IMPACT}" target="_blank" rel="noopener">Service and impact</a> · {MAPLINK}'
 CONTEXT = ("On August 24 the UCLA Library dissolved the Data Science Center as a unit and moved its staff into Research Services. "
            "DataSquad, its paid student research and training program, has ended as a coordinated program. "
@@ -215,7 +215,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 </body></html>"""
 
 # Guard: counts only; quotes come from the approved file. Nothing under MIN, no email address, sums agree.
-assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page), "an email address is in the page"
+assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page.replace(CONTACT, "")), "an email address other than the organizers' contact is in the page"
 assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
 OUTP.write_text(page)

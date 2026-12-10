@@ -66,7 +66,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <style>{CSS}</style></head><body>
 <a class="skip" href="#list">Skip to the list of buildings</a>
 <h1>Petition responses on the UCLA campus</h1>
-<p class="sub">Form submissions by building of the signer's department, through {e(asof)}. A building appears when it holds {MIN} or more submissions. This is a map of departments, not of people. This map updates once a day, so it can show a lower total than the <a href="index.html">totals page</a>, which updates hourly.</p>
+<p class="sub">Form submissions by building of the signer's department, through {e(asof)}. A building appears when it holds {MIN} or more submissions. This is a map of departments, not of people. This map and the <a href="index.html">totals page</a> both update hourly; the map can briefly show a lower total.</p>
 <main>
 <p class="sub">Select a circle to see its departments, or use the list below the map.</p>
 <div id="map" role="region" aria-label="Map of the UCLA campus with one circle per building"></div>

@@ -1,11 +1,11 @@
 name: Update campus map
 
-# Once a day. Reads only the published counts-only CSV (the public_map tab). No names or
+# Hourly, 30 minutes after the totals page. Reads only the published counts-only CSV (the public_map tab). No names or
 # emails are available to this job; the build script fails if a building under 5 or an
 # email address would appear on the page.
 on:
   schedule:
-    - cron: "40 14 * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
 
 permissions:
