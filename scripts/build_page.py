@@ -3,7 +3,7 @@
 Reads ONLY the public_counts tab (no names, emails or free text). Usage:
   python3 scripts/build_page.py [CSV_URL_OR_PATH] [OUT_HTML]
 Fails (no output written) if a count under 5 or an email address would appear."""
-import collections, csv, datetime as dt, html, io, pathlib, re, sys, urllib.request
+import collections, csv, datetime as dt, html, io, os, pathlib, re, sys, urllib.request
 H = pathlib.Path(__file__).resolve().parent
 DEFAULT = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQBuWSTHsvk3PeY3zCp7Y_KKMBRY-OC2bWhlS_jnrRk7PW5K9rw4EVaYCUOLkfFNX04mqrSDezJ2ZLj/pub?gid=1122108239&single=true&output=csv"
 SRC = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
@@ -103,12 +103,13 @@ R = range(N)   # row count, for the page template
 def bars(items, top=None):
     top = top or max(n for _, n in items)
     return "<table>" + "".join(
-        f'<tr title="{e(k)}: {n}"><th scope="row">{e(k)}</th><td><span class="bar" style="width:{n/top*82:.1f}%"></span><b>{n}</b></td></tr>'
+        f'<tr><th scope="row">{e(k)}</th><td><span class="bar" aria-hidden="true" style="width:{n/top*82:.1f}%"></span><b>{n}</b></td></tr>'
         for k, n in items) + "</table>"
 
 def line(items):
     """Unsmoothed cumulative line: zero-based scale, three y ticks, endpoint label, text description."""
     n = len(items); top = items[-1][1]
+    if n < 2: return "", "Not enough days to draw a trend."
     ymax = max(50, -(-top // 50) * 50)
     x0, x1, y0, y1 = 46, 736, 180, 26
     X = lambda i: x0 + (x1 - x0) * (i / (n - 1) if n > 1 else 1)
@@ -147,9 +148,11 @@ for gname, labels in GROUPS:
 rest_roles = [(k, n) for k, n in roles if not any(k in g[1] for g in GROUPS)]
 if rest_roles:
     rel_html += '<h3>Other answers</h3>' + bars(rest_roles, rel_top)
+tile_sum = None
 def _t(*ks): return sum(role_n.get(k, 0) for k in ks)
 fac, stu = _t("UCLA faculty"), _t("UCLA graduate student", "UCLA undergraduate student")
 stf, alu, outn = _t("UCLA staff / librarian"), _t("UCLA alum"), _t(LONG_EXT, "Other outside supporter")
+tile_sum = fac + stu + stf + alu + outn
 assert all(v >= MIN for v in (fac, stu, stf, alu, outn)), "a headline group is under the minimum or merged away"
 tiles = "".join(f'<div class="tile"><b>{v}</b><span>{l}</span></div>' for v, l in
                 [(fac, "UCLA faculty"), (stu, "UCLA students"), (stf, "UCLA staff / librarians"), (alu, "UCLA alumni"), (outn, "Outside UCLA")])
@@ -164,12 +167,13 @@ if EXTF.exists():
         else: one[r["key"]] = (r["label"], r["n"])
     assert all(n >= MIN for _, n in ext["kind"] + ext["institution"]), "a small outside group is in the file"
     ext_asof = dt.date.fromisoformat(one["asof"][0])
-    ext_html = (f'<h2 id="outside">Signers outside UCLA</h2>'
-                f'<p>Among {one["typed"][1]} submissions that name an institution outside UCLA, people work at {one["institutions"][1]} or more institutions in {one["countries"][1]} countries.</p>'
+    ext_html = (f'<h2 id="outside">Submissions naming outside institutions</h2>'
+                f'<p>{one["typed"][1]} submissions name an institution outside UCLA: {one["institutions"][1]} or more different institutions in {one["countries"][1]} countries.</p>'
                 f'<p class="sub">Where they work</p>' + bars(ext["kind"]) +
-                (f'<p class="sub">Institutions with {MIN} or more submissions</p>' + bars(ext["institution"]) if ext["institution"] else "") +
-                f'<details class="more"><summary>Why do the outside counts differ?</summary><p class="sub">They answer different questions. {outn} chose an outside relationship to UCLA. {ext_show} chose "Not at UCLA" as their department. {one["typed"][1]} typed an institution. A person can answer one and not another, so the groups overlap but are not the same. The campus map shows only submissions whose department is in a campus building.</p></details>'
-                f'<p class="sub">From the institution each person typed on the form, grouped by hand. Not every outside signer names one, so these are minimums. Institution counts last refreshed {ext_asof:%b %-d}.</p>')
+                '<p class="sub">Bar lengths compare counts within this chart.</p>' +
+                (f'<p class="sub">Institutions with {MIN} or more submissions</p>' + bars(ext["institution"]) + '<p class="sub">Bar lengths compare counts within this chart.</p>' if ext["institution"] else "") +
+                f'<p class="sub">Why the outside counts differ: they answer different questions. {outn} chose an outside relationship to UCLA. {ext_show} chose "Not at UCLA" as their department. {one["typed"][1]} typed an institution. A person can answer one and not another, so the groups overlap but are not the same. The campus map shows only submissions whose department is in a campus building.</p>'
+                f'<p class="sub">Institutions come from the text each person typed on the form, grouped by hand. Not every outside signer names one, so these are minimums. Institution counts last refreshed {ext_asof:%b %-d}.</p>')
     jo = '<a href="#outside">Outside UCLA</a>'
 
 
@@ -196,7 +200,7 @@ if quotes:
     jq = '<a href="#quotes">Comments</a>'
     bq = lambda items: "".join(f'<blockquote>{e(t)}<cite>{e(lab)} · {e(svc)}</cite></blockquote>' for lab, svc, t in items)
     more_q = (f'<details class="more"><summary>More comments ({len(quotes) - 3})</summary>{bq(quotes[3:])}</details>' if len(quotes) > 3 else "")
-    quotes_html = '<h2 id="quotes">What signers say</h2>' + bq(quotes[:3]) + more_q + \
+    quotes_html = '<h2 id="quotes">Selected comments</h2>' + bq(quotes[:3]) + more_q + \
         '<p class="sub">From an optional comment box on the form. Labeled by role and the service mentioned. Shown without names, departments or years, and lightly edited; [...] marks a cut. These are a few comments, not a summary of all signers.' + \
         (f' To have a comment removed, write to <a href="mailto:{e(CONTACT)}">{e(CONTACT)}</a> (private)' if CONTACT else ' To have a comment removed,') + \
         f' or <a href="{REMOVAL_URL}" target="_blank" rel="noopener">open a removal request</a> (public; no name needed).</p>'
@@ -212,7 +216,7 @@ due = re.search(r"response from Hunt and Jackson by (\w+, \w+ \d+, \d{4})", clos
 deliver = re.search(r"will be delivered on (\w+, \w+ \d+, \d{4})", closing).group(1)
 asks_short = ('<section class="ask" id="ask" aria-labelledby="askh"><h2 id="askh">What is requested, and by when</h2><ol>' +
               "".join(f"<li><strong>{e(k)}.</strong> {e(v)}</li>" for k, v in GLOSS.items()) +
-              f'</ol><p><strong>Signer list delivered:</strong> {e(deliver)}. <strong>Written response requested by:</strong> {e(due)}. '
+              f'</ol><p><strong>Signer list to be delivered:</strong> {e(deliver)}. <strong>Written response requested by:</strong> {e(due)}. '
               '<a href="#requests">Full text of the request</a></p></section>')
 
 CONTEXT = ("On August 24 the UCLA Library dissolved the Data Science Center as a unit and moved its staff into Research Services. "
@@ -227,9 +231,13 @@ details.more{margin:10px 0}details.more summary{cursor:pointer;color:var(--link)
 h3{font-size:15px;margin:18px 0 4px}h3 .tot{color:var(--sub);font-weight:400;margin-left:6px}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}.tile{flex:1 1 110px;border:1px solid var(--rule);border-radius:8px;padding:8px 12px}.tile b{display:block;font-size:26px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}.tile span{font-size:13px;color:var(--sub)}
 .ask{border:1px solid var(--rule);border-radius:8px;padding:2px 16px 10px;margin:18px 0}.ask h2{border:0;padding-top:12px;margin-top:6px}.ask ol{padding-left:20px;margin:6px 0}
-@media print{.jump,.cta,.share,.skip,.btn,#cpstat,footer details{display:none}body{margin:12px auto}h2{break-after:avoid}}svg .y{text-anchor:end}
+@page{margin:14mm}
+@media print{:root{color-scheme:light;--bg:#fff;--ink:#000;--sub:#333;--bar:#333;--rule:#bbb;--link:#000}
+body{max-width:none;margin:0;padding:0;font-size:10pt}table{font-size:10pt}.jump,.cta,.share,.skip,.btn,#cpstat,footer details,#sign{display:none}
+h2,h3,p:has(+table){break-after:avoid}table,tr,svg,blockquote,.tile,.ask{break-inside:avoid}thead{display:table-header-group}svg{width:100%;height:auto}
+.bar{background:none;height:0;border-top:10pt solid var(--bar);box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}}svg .y{text-anchor:end}
 table.plain{margin-top:8px}table.plain th,table.plain td{white-space:normal;padding:3px 10px 3px 0;text-align:left}table.plain thead th{font-weight:600;border-bottom:1px solid var(--rule)}table.plain td{font-variant-numeric:tabular-nums}
-@media (max-width:560px){table:not(.plain),table:not(.plain) tbody,table:not(.plain) tr,table:not(.plain) th,table:not(.plain) td{display:block;width:auto}table:not(.plain) th{padding:8px 0 0}table:not(.plain) td{white-space:normal;padding-bottom:2px}.hero{font-size:44px}.btn{display:block;text-align:center}}
+@media screen and (max-width:560px){table:not(.plain),table:not(.plain) tbody,table:not(.plain) tr,table:not(.plain) th,table:not(.plain) td{display:block;width:auto}table:not(.plain) th{padding:8px 0 0}table:not(.plain) td{white-space:normal;padding-bottom:2px}.hero{font-size:44px}.btn{display:block;text-align:center}}
 """
 JS = """document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var u=b.dataset.url,s=document.getElementById("cpstat");
 function ok(){b.lastChild.textContent="Copied";s.className="sr";s.textContent="Link copied to the clipboard."}
@@ -242,8 +250,8 @@ dept_note = (f'<p>This chart shows {covered} of {N} form submissions: UCLA depar
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Petition to reinstate the UCLA Library Data Science Center: responses</title><style>
-:root{{--bg:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--bar:#2a78d6;--rule:#e1e0d9;--link:#1c5cab}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#1a1a19;--ink:#fff;--sub:#c3c2b7;--bar:#3987e5;--rule:#2c2c2a;--link:#86b6ef}}}}
+:root{{--bg:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--bar:#2774ae;--rule:#e1e0d9;--link:#1c5cab}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#1a1a19;--ink:#fff;--sub:#c3c2b7;--bar:#78b8e6;--rule:#2c2c2a;--link:#86b6ef}}}}
 body{{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:780px;margin:28px auto;padding:0 16px}}
 h1{{font-size:24px;line-height:1.25;margin:0 0 6px}} h2{{font-size:18px;margin:30px 0 8px;border-top:1px solid var(--rule);padding-top:18px}}
 p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}} li{{margin:6px 0}}
@@ -266,20 +274,20 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 <main id="main">
 <div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific</p>
 {vc_html}<div class="tiles">{tiles}</div>
-<p class="sub">Selected groups by relationship to UCLA, not an exhaustive breakdown. Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
+<p class="sub">These groups account for {tile_sum} of {N} submissions; {N - tile_sum} gave other answers. Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
 {asks_short}
-<h2 id="roles">Submissions by relationship to UCLA or the Center</h2>{rel_html}
+<h2 id="roles">Submissions by relationship to UCLA or the Center</h2>{rel_html}<p class="sub">Bar lengths compare counts across all groups in this chart.</p>
 <h2 id="departments">Departments and schools with {MIN} or more submissions</h2>
 {dept_note}
 {bars(units)}
-<p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science", and "Library &amp; Information Science" with "Information Studies".</p>
+<p class="sub">Bar lengths compare counts within this chart. As selected on the form. "Statistics" is combined with "Statistics and Data Science", and "Library &amp; Information Science" with "Information Studies".</p>
 {ext_html}
 {quotes_html}
-<h2 id="running">Running total</h2>{line_svg}<p class="sub">Total form submissions at the end of each day. The latest day may be incomplete.</p>{daily_table(running)}
+<h2 id="running">Running total</h2>{line_svg}<p class="sub">Total form submissions at the end of each day. Dashed segment and open circle: {running[-1][0]:%b %-d}, through {asof.split(", ")[-1]} Pacific, a partial day.</p>{daily_table(running)}
 <h2 id="requests">Full text of the request</h2><ol>{asks}</ol><p>{e(closing)}</p>
 <h2 id="about">About this page</h2>
 <p class="sub" id="changes"><strong>Changes to this petition.</strong> December 9, 2026: signatures are delivered in two parts, December 17, 2026 (signatures through December 16) and early March 2027, with the supplement copied to COLASC. Earlier: on December 6 the text added COLASC as a recipient of the signer list, and on December 4 the response date moved from December 18, 2026 to January 22, 2027, after the winter campus closure. Comments in the optional box may appear on this page, without names. Totals and the map update every hour. Institution counts are refreshed by hand, about once a day. Earlier texts: <a href="scripts/petition_text_v1_2026-12-03.txt">as signed through December 3</a>, <a href="scripts/petition_text_v2_2026-12-04.txt">December 4 to 6</a>, <a href="scripts/petition_text_v3_2026-12-06.txt">December 6 to 9</a>.</p>
-<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. It shows totals and a few approved comments. Signatures are personal; affiliations do not imply institutional endorsement.</p>
+<p class="sub">Prepared by the petition's organizers. It is not an official UCLA or UCLA Library page. This is a self-selected petition, not a survey of UCLA opinion. It shows totals and a few approved comments. Signatures are personal; affiliations do not imply institutional endorsement.</p>
 </main>
 <footer><h2 id="sign">Sign and share</h2>
 <p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
@@ -294,5 +302,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page.replace(CONTACT, "")), "an email address other than the organizers' contact is in the page"
 assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
+if os.environ.get("EXPAND_DETAILS") == "1":   # print/PDF snapshots: closed toggles would print empty
+    page = page.replace('<details class="more">', '<details class="more" open>')
 OUTP.write_text(page)
 print("rows", N, "| as of", asof, "| roles", len(roles), "| departments", len(units), "covering", covered)
