@@ -89,6 +89,16 @@ span = [first.date() + dt.timedelta(i) for i in range((last.date() - first.date(
 total = 0; running = []
 for d in span:
     total += days.get(d, 0); running.append((d, total))
+# Optional validated count: written by the delivery pipeline only after the custodians have decided
+# (export_validated_count.py). Absent file = no claim on the page.
+vc_html = ""
+VCF = H / "validated_count.csv"
+if VCF.exists():
+    v = {r["key"]: r["value"] for r in csv.DictReader(open(VCF, encoding="utf-8"))}
+    assert int(v["raw"]) - int(v["removed"]) == int(v["validated"]), "validated count does not add up"
+    d = dt.date.fromisoformat(v["reviewed_on"]); c = dt.date.fromisoformat(v["cutoff"])
+    vc_html = (f'<p><strong>{int(v["validated"])}</strong> after review. On {d:%B %-d}, custodians checked the {int(v["raw"])} submissions through '
+               f'{c:%B %-d} for duplicates and test entries and removed {int(v["removed"])}. Later submissions have not been reviewed yet.</p>')
 R = range(N)   # row count, for the page template
 def bars(items, top=None):
     top = top or max(n for _, n in items)
@@ -255,7 +265,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 <nav class="jump" aria-label="On this page"><a href="#count">Overview</a><a href="#ask">The request</a><a href="#roles">By relationship</a><a href="#departments">Departments</a>{jo}{jq}<a href="#running">Running total</a><a href="#sign">Sign</a></nav>
 <main id="main">
 <div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific</p>
-<div class="tiles">{tiles}</div>
+{vc_html}<div class="tiles">{tiles}</div>
 <p class="sub">Selected groups by relationship to UCLA, not an exhaustive breakdown. Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
 {asks_short}
 <h2 id="roles">Submissions by relationship to UCLA or the Center</h2>{rel_html}
