@@ -116,6 +116,23 @@ def daily_table(items):
     return ('<details class="more"><summary>View daily totals</summary><table class="plain"><caption class="sub">Cumulative form submissions at the end of each day, and new that day.</caption>'
             '<thead><tr><th scope="col">Date</th><th scope="col">Total</th><th scope="col">New</th></tr></thead><tbody>' + rows + '</tbody></table></details>')
 
+# Outside UCLA: counts-only file made locally from reviewed coding of the typed institution (never raw text).
+ext = {"kind": [], "institution": []}; ext_html = ""; jo = ""
+EXTF = H / "external_counts.csv"
+if EXTF.exists():
+    one = {}
+    for r in csv.DictReader(open(EXTF, encoding="utf-8")):
+        if r["key"] in ext: ext[r["key"]].append((r["label"], int(r["n"])))
+        else: one[r["key"]] = (r["label"], r["n"])
+    assert all(n >= MIN for _, n in ext["kind"] + ext["institution"]), "a small outside group is in the file"
+    ext_asof = dt.date.fromisoformat(one["asof"][0])
+    ext_html = (f'<h2 id="outside">Signers outside UCLA</h2>'
+                f'<p>Among {one["typed"][1]} submissions that name an institution outside UCLA, people work at {one["institutions"][1]} or more institutions in {one["countries"][1]} countries.</p>'
+                f'<p class="sub">Where they work</p>' + bars(ext["kind"]) +
+                (f'<p class="sub">Institutions with {MIN} or more submissions</p>' + bars(ext["institution"]) if ext["institution"] else "") +
+                f'<p class="sub">From the institution each person typed on the form, grouped by hand. Not every outside signer names one, so these are minimums. Updated daily, last on {ext_asof:%b %-d}.</p>')
+    jo = '<a href="#outside">Outside UCLA</a>'
+
 to = re.search(r"^To: (.+)$", VERBATIM, re.M).group(1)
 block = VERBATIM.split("\nWe request:\n", 1)[1].split("\nSignature\n", 1)[0].strip().split("\n")
 items = [re.match(r"\d\. ([^:]+): (.+)", l) for l in block]
@@ -164,7 +181,7 @@ function no(){s.className="sub";s.textContent="Could not copy automatically. Sel
 try{navigator.clipboard.writeText(u).then(ok,no)}catch(x){no()}})});"""
 line_svg, line_desc = line(running)
 dept_note = (f'<p>This chart shows {covered} of {N} form submissions: UCLA departments or schools with {MIN} or more. '
-             + (f'{ext_show} are from outside UCLA, which is not a department. ' if ext_show else '')
+             + (f'{ext_show} chose "Not at UCLA / External partner or supporter", which is not a department. ' if ext_show else '')
              + f'The other {rest} are in answers with fewer than {MIN} each, or have no specific department.</p>')
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -189,7 +206,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 <p class="sub">To: {e(to)}</p>
 <p class="lede">{e(CONTEXT)}</p>
 <p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
-<nav class="jump" aria-label="On this page"><a href="#count">Overview</a>{jq}<a href="#roles">By relationship</a><a href="#running">Running total</a><a href="#departments">Departments</a><a href="#requests">Requests</a><a href="#sign">Sign</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#count">Overview</a>{jq}<a href="#roles">By relationship</a><a href="#running">Running total</a><a href="#departments">Departments</a>{jo}<a href="#requests">Requests</a><a href="#sign">Sign</a></nav>
 <main id="main">
 <div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific</p>
 <p class="sub">Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
@@ -200,6 +217,7 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 {dept_note}
 {bars(units)}
 <p class="sub">As selected on the form. "Statistics" is combined with "Statistics and Data Science".</p>
+{ext_html}
 <h2 id="requests">What the petition requests</h2><ol>{asks}</ol><p>{e(closing)}</p>
 <h2 id="about">About this page</h2>
 <p class="sub" id="changes"><strong>Changes to this petition.</strong> December 9, 2026: signatures are delivered in two parts, December 17, 2026 (signatures through December 16) and early March 2027, with the supplement copied to COLASC. Earlier: on December 6 the text added COLASC as a recipient of the signer list, and on December 4 the response date moved from December 18, 2026 to January 22, 2027, after the winter campus closure. Comments in the optional box may appear on this page, without names. Earlier texts: <a href="scripts/petition_text_v1_2026-12-03.txt">as signed through December 3</a>, <a href="scripts/petition_text_v2_2026-12-04.txt">December 4 to 6</a>, <a href="scripts/petition_text_v3_2026-12-06.txt">December 6 to 9</a>.</p>
