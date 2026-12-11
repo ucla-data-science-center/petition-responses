@@ -1,13 +1,14 @@
 key,label,n
-asof,2026-12-10,
-typed,submissions naming an institution outside UCLA,141
-institutions,institutions named,80
+asof,2026-12-11,
+typed,submissions naming an institution outside UCLA,148
+institutions,institutions named,83
 countries,countries,7
-kind,Other US universities,73
-kind,Data repositories and other organizations,27
+kind,Other US universities,79
+kind,Data repositories and other organizations,28
 kind,Other UC campuses,25
 kind,Universities outside the US,16
 institution,UC Berkeley,12
 institution,ICPSR / University of Michigan,12
 institution,Princeton University,5
 institution,UC San Diego,5
+institution,University of Minnesota,5
