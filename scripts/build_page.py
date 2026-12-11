@@ -154,7 +154,7 @@ fac, stu = _t("UCLA faculty"), _t("UCLA graduate student", "UCLA undergraduate s
 stf, alu, outn = _t("UCLA staff / librarian"), _t("UCLA alum"), _t(LONG_EXT, "Other outside supporter")
 tile_sum = fac + stu + stf + alu + outn
 assert all(v >= MIN for v in (fac, stu, stf, alu, outn)), "a headline group is under the minimum or merged away"
-tiles = "".join(f'<div class="tile"><b>{v}</b><span>{l}</span></div>' for v, l in
+tiles = "".join(f'<div class="tile"><b data-n="{v}">{v}</b><span>{l}</span></div>' for v, l in
                 [(fac, "UCLA faculty"), (stu, "UCLA students"), (stf, "UCLA staff / librarians"), (alu, "UCLA alumni"), (outn, "Outside UCLA")])
 
 # Outside UCLA: counts-only file made locally from reviewed coding of the typed institution (never raw text).
@@ -242,7 +242,16 @@ table.plain{margin-top:8px}table.plain th,table.plain td{white-space:normal;padd
 JS = """document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var u=b.dataset.url,s=document.getElementById("cpstat");
 function ok(){b.lastChild.textContent="Copied";s.className="sr";s.textContent="Link copied to the clipboard."}
 function no(){s.className="sub";s.textContent="Could not copy automatically. Select and copy this link: "+u}
-try{navigator.clipboard.writeText(u).then(ok,no)}catch(x){no()}})});"""
+try{navigator.clipboard.writeText(u).then(ok,no)}catch(x){no()}})});
+(function(){var els=document.querySelectorAll(".tile b[data-n]");if(!els.length)return;
+els.forEach(function(b){var s=document.createElement("span");s.className="sr";s.textContent=b.dataset.n;b.after(s);b.setAttribute("aria-hidden","true")});
+function fin(){els.forEach(function(b){b.textContent=b.dataset.n})}
+if(!window.IntersectionObserver||!window.requestAnimationFrame||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+addEventListener("beforeprint",fin);
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);var b=x.target,n=+b.dataset.n,t0=null;b.textContent="0";
+function f(t){if(t0===null)t0=t;var p=Math.min((t-t0)/1000,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}
+requestAnimationFrame(f)})},{threshold:.6});
+els.forEach(function(b){io.observe(b)})})();"""
 line_svg, line_desc = line(running)
 dept_note = (f'<p>This chart shows {covered} of {N} form submissions: UCLA departments or schools with {MIN} or more. '
              + (f'{ext_show} chose "Not at UCLA / External partner or supporter", which is not a department. ' if ext_show else '')
