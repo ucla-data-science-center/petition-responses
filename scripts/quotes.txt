@@ -2,19 +2,19 @@
 # Source: the optional comment box on the form. Wording verbatim; cuts marked [...].
 # Labels are the form's own role choices only. No names, departments, years, titles,
 # institutions or program names. Tim approves every line before it is committed.
-UCLA faculty | The center has employed our students in the DataSquad, providing them with a valuable real-life experience that was inspiring to them.
-UCLA faculty | I relied heavily on the UCLA data center staff for course projects, guest lectures, and overall expertise. [...] These are essential services for any research university that expects to be competitive nationally and internationally.
-UCLA alum | The Data Science Center was one of the instrumental sites of computational and quantitative support for my dissertation research. The librarians I met with [...] offered significant help with programming and data processing.
-UCLA alum | I credit my success at UCLA and finding a job post grad to the experience I gained while serving as a member of the DataSquad.
-UCLA staff | So many projects would not have come to fruition without the support of [the Center], especially the undergraduate student workers.
-External partner | The influence of the DSC on research is not only something felt across UCLA, but stretches across California and the United States.
-UCLA faculty | For the past two years, we have recommended the Center's free summer Data Carpentry workshops to incoming students as a boot camp before fall quarter. [...] A dedicated Center gives us a partner we can count on to coordinate that preparation for each incoming class and provide expert consultation as students take on more complex research questions.
-UCLA graduate student | I have assisted countless students and researchers with their projects. It was an incredible opportunity to see the breadth of services that the library offers.
-UCLA staff | [...] the loss of the Center means we will need to seek external support.
-External partner | The data services provided by and overseen by DSC have been valuable not only to UCLA, but also the entire UC system. Now is the time to invest in the unique strengths of each UC campus to strengthen support for teaching, learning, and research systemwide, not dissolve valuable service models and infrastructure.
-External partner | UCLA has one of the oldest and most important data libraries in the USA. They have unique holdings and their software/methods guides are the standard for the world.
-External partner | I have used the UCLA Social Science Data Archive for California-specific datasets for 20 years, especially the California Polls.
-External partner | I routinely collaborate with DSC for Carpentries workshops, both as an instructor/helper and to extend the offerings available for researchers at my institution.
-External partner | UCLA data services has always been part of a national infrastructure of data librarians and data services.
-External partner | It's unfathomable why a major academic library would curtail or cut a data-oriented repository and services unit in the 21st century.
-Other outside supporter | The DataSquad is a proven format for supporting responsible data science among students while simultaneously supporting data needs on campus. This is the cost-effective way to engage with your data community on multiple levels.
+UCLA faculty | DataSquad | The center has employed our students in the DataSquad, providing them with a valuable real-life experience that was inspiring to them.
+UCLA faculty | Consulting and instruction | I relied heavily on the UCLA data center staff for course projects, guest lectures, and overall expertise. [...] These are essential services for any research university that expects to be competitive nationally and internationally.
+UCLA alum | Consulting and programming | The Data Science Center was one of the instrumental sites of computational and quantitative support for my dissertation research. The librarians I met with [...] offered significant help with programming and data processing.
+UCLA alum | DataSquad | I credit my success at UCLA and finding a job post grad to the experience I gained while serving as a member of the DataSquad.
+UCLA staff | DataSquad | So many projects would not have come to fruition without the support of [the Center], especially the undergraduate student workers.
+External partner | Reach of the Center | The influence of the DSC on research is not only something felt across UCLA, but stretches across California and the United States.
+UCLA faculty | Workshops | For the past two years, we have recommended the Center's free summer Data Carpentry workshops to incoming students as a boot camp before fall quarter. [...] A dedicated Center gives us a partner we can count on to coordinate that preparation for each incoming class and provide expert consultation as students take on more complex research questions.
+UCLA graduate student | Consulting | I have assisted countless students and researchers with their projects. It was an incredible opportunity to see the breadth of services that the library offers.
+UCLA staff | Loss of the Center | [...] the loss of the Center means we will need to seek external support.
+External partner | Systemwide data services | The data services provided by and overseen by DSC have been valuable not only to UCLA, but also the entire UC system. Now is the time to invest in the unique strengths of each UC campus to strengthen support for teaching, learning, and research systemwide, not dissolve valuable service models and infrastructure.
+External partner | Data archive | UCLA has one of the oldest and most important data libraries in the USA. They have unique holdings and their software/methods guides are the standard for the world.
+External partner | Data archive | I have used the UCLA Social Science Data Archive for California-specific datasets for 20 years, especially the California Polls.
+External partner | Workshops | I routinely collaborate with DSC for Carpentries workshops, both as an instructor/helper and to extend the offerings available for researchers at my institution.
+External partner | National data infrastructure | UCLA data services has always been part of a national infrastructure of data librarians and data services.
+External partner | Repository and services | It's unfathomable why a major academic library would curtail or cut a data-oriented repository and services unit in the 21st century.
+Other outside supporter | DataSquad | The DataSquad is a proven format for supporting responsible data science among students while simultaneously supporting data needs on campus. This is the cost-effective way to engage with your data community on multiple levels.
