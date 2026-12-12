@@ -313,5 +313,23 @@ assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
 if os.environ.get("EXPAND_DETAILS") == "1":   # print/PDF snapshots: closed toggles would print empty
     page = page.replace('<details class="more">', '<details class="more" open>')
+# First plain-text occurrence of each acronym gets an <abbr> with its expansion (markup only, no wording change).
+ABBR = {"UCLA": "University of California, Los Angeles", "DSC": "Data Science Center",
+        "EVCP": "Executive Vice Chancellor and Provost",
+        "COLASC": "Academic Senate Committee on Library and Scholarly Communication",
+        "ICPSR": "Inter-university Consortium for Political and Social Research"}
+def add_abbr(doc):
+    seen, out = set(), []
+    for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
+        if part.startswith("<"):
+            out.append(part); continue
+        def sub(m):
+            k = m.group(0)
+            if k in seen: return k
+            seen.add(k)
+            return f'<abbr title="{ABBR[k]}">{k}</abbr>'
+        out.append(re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", sub, part))
+    return "".join(out)
+page = add_abbr(page)
 OUTP.write_text(page)
 print("rows", N, "| as of", asof, "| roles", len(roles), "| departments", len(units), "covering", covered)
