@@ -93,5 +93,7 @@ document.querySelectorAll(".go[data-i]").forEach(function(b){{b.addEventListener
 assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page.replace("leaflet@1.9.4", "leaflet")), "an email address is in the page"
 assert all(p[2] >= MIN for p in pts), "a small building is shown"
 assert shown + unmapped + other + outside == N, "totals disagree"
+# Expand SEIS on its first use in the building table (markup only; the map popups use plain text).
+page = page.replace(">SEIS Building<", '><abbr title="UCLA School of Education &amp; Information Studies">SEIS</abbr> Building<', 1)
 OUTP.write_text(page)
 print("rows", N, "| on map", shown, "| circles", len(pts), "| other/unmapped", unmapped + other, "| outside", outside)
