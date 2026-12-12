@@ -58,6 +58,7 @@ h1{font-size:22px;line-height:1.25;margin:0 0 6px}h2{font-size:18px;margin:26px 
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:5px 10px 5px 0;vertical-align:top;border-bottom:1px solid var(--rule)}thead th{font-weight:600}th[scope=row]{font-weight:400}
 td:nth-child(2){font-variant-numeric:tabular-nums}.go{white-space:nowrap;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:3px 10px;cursor:pointer}
 .leaflet-control .go{background:#fff;color:#0b0b0b;border:2px solid #767676;padding:5px 10px}
+abbr[title]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 a:focus-visible,button:focus-visible,path:focus-visible,path:focus{outline:2px solid var(--link);outline-offset:2px}
 @media (max-width:640px){table,tbody,tr,th,td{display:block}thead{position:absolute;left:-9999px}td{border:0;padding:0 0 2px}th[scope=row]{border:0;padding-top:10px;font-weight:600}}"""
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -93,7 +94,14 @@ document.querySelectorAll(".go[data-i]").forEach(function(b){{b.addEventListener
 assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", page.replace("leaflet@1.9.4", "leaflet")), "an email address is in the page"
 assert all(p[2] >= MIN for p in pts), "a small building is shown"
 assert shown + unmapped + other + outside == N, "totals disagree"
-# Expand SEIS on its first use in the building table (markup only; the map popups use plain text).
-page = page.replace(">SEIS Building<", '><abbr title="UCLA School of Education &amp; Information Studies">SEIS</abbr> Building<', 1)
+# Expand acronyms everywhere in the page's HTML text (markup only; the map popups use plain text).
+ABBR = {"UCLA": "University of California, Los Angeles", "SEIS": "UCLA School of Education &amp; Information Studies",
+        "YRL": "Young Research Library"}
+def add_abbr(doc):
+    out = []
+    for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
+        out.append(part if part.startswith("<") else re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", lambda m: f'<abbr title="{ABBR[m.group(0)]}">{m.group(0)}</abbr>', part))
+    return "".join(out)
+page = add_abbr(page)
 OUTP.write_text(page)
 print("rows", N, "| on map", shown, "| circles", len(pts), "| other/unmapped", unmapped + other, "| outside", outside)

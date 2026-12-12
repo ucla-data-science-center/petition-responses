@@ -263,6 +263,7 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 @media (prefers-color-scheme:dark){{:root{{--bg:#1a1a19;--ink:#fff;--sub:#c3c2b7;--bar:#78b8e6;--rule:#2c2c2a;--link:#86b6ef}}}}
 body{{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:780px;margin:28px auto;padding:0 16px}}
 h1{{font-size:24px;line-height:1.25;margin:0 0 6px}} h2{{font-size:18px;margin:30px 0 8px;border-top:1px solid var(--rule);padding-top:18px}}
+abbr[title]{{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}}
 p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}} li{{margin:6px 0}}
 footer .share{{margin-top:6px}} .hero{{font-size:52px;font-weight:600;line-height:1.1;margin-top:8px}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;font-weight:400;width:46%;padding:3px 10px 3px 0}}
@@ -313,20 +314,18 @@ assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
 if os.environ.get("EXPAND_DETAILS") == "1":   # print/PDF snapshots: closed toggles would print empty
     page = page.replace('<details class="more">', '<details class="more" open>')
-# First plain-text occurrence of each acronym gets an <abbr> with its expansion (markup only, no wording change).
+# Every plain-text occurrence of each acronym gets an <abbr> with its expansion (markup only, no wording change).
 ABBR = {"UCLA": "University of California, Los Angeles", "DSC": "Data Science Center",
         "EVCP": "Executive Vice Chancellor and Provost",
         "COLASC": "Academic Senate Committee on Library and Scholarly Communication",
         "ICPSR": "Inter-university Consortium for Political and Social Research"}
 def add_abbr(doc):
-    seen, out = set(), []
+    out = []
     for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
         if part.startswith("<"):
             out.append(part); continue
         def sub(m):
             k = m.group(0)
-            if k in seen: return k
-            seen.add(k)
             return f'<abbr title="{ABBR[k]}">{k}</abbr>'
         out.append(re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", sub, part))
     return "".join(out)
