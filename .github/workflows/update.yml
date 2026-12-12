@@ -5,7 +5,7 @@ name: Update petition response totals
 # or an email address would appear on the page.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
