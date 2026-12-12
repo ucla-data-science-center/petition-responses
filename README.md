@@ -30,7 +30,7 @@ The page publishes aggregate counts and a short list of hand-approved quotes (`s
 
 | Workflow | Schedule | Builds |
 |---|---|---|
-| `update.yml` | hourly | `index.html` |
+| `update.yml` | every 30 minutes | `index.html` |
 | `update-map.yml` | daily | `map.html` |
 
 Both can also be run by hand from the Actions tab.
