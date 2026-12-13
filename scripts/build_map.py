@@ -101,7 +101,7 @@ ABBR = {"SEIS": "UCLA School of Education &amp; Information Studies",
 def add_abbr(doc):
     out = []
     for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
-        out.append(part if part.startswith("<") else re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", lambda m: f'<abbr tabindex="0" data-tip="{ABBR[m.group(0)]}" title="{ABBR[m.group(0)]}">{m.group(0)}</abbr>', part))
+        out.append(part if part.startswith("<") else re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", lambda m: f'<abbr tabindex="0" data-tip="{ABBR[m.group(0)]}" aria-label="{m.group(0)}, {ABBR[m.group(0)]}">{m.group(0)}</abbr>', part))
     return "".join(out)
 page = add_abbr(page)
 OUTP.write_text(page)

@@ -327,7 +327,7 @@ def add_abbr(doc):
             out.append(part); continue
         def sub(m):
             k = m.group(0)
-            return f'<abbr tabindex="0" data-tip="{ABBR[k]}" title="{ABBR[k]}">{k}</abbr>'
+            return f'<abbr tabindex="0" data-tip="{ABBR[k]}" aria-label="{k}, {ABBR[k]}">{k}</abbr>'
         out.append(re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", sub, part))
     return "".join(out)
 page = add_abbr(page)
