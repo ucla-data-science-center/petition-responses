@@ -263,8 +263,6 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 @media (prefers-color-scheme:dark){{:root{{--bg:#1a1a19;--ink:#fff;--sub:#c3c2b7;--bar:#78b8e6;--rule:#2c2c2a;--link:#86b6ef}}}}
 body{{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:780px;margin:28px auto;padding:0 16px}}
 h1{{font-size:24px;line-height:1.25;margin:0 0 6px}} h2{{font-size:18px;margin:30px 0 8px;border-top:1px solid var(--rule);padding-top:18px}}
-abbr[data-tip]{{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;position:relative}}
-abbr[data-tip]:hover::after,abbr[data-tip]:focus::after{{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:4px;z-index:50;width:max-content;max-width:16rem;padding:.35rem .55rem;background:#1b1b1b;color:#fff;font:400 .85rem/1.3 system-ui,sans-serif;border-radius:4px;text-decoration:none;white-space:normal;box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 p{{margin:8px 0}} .sub{{color:var(--sub);font-size:14px}} a{{color:var(--link)}} li{{margin:6px 0}}
 footer .share{{margin-top:6px}} .hero{{font-size:52px;font-weight:600;line-height:1.1;margin-top:8px}}
 table{{width:100%;border-collapse:collapse;font-size:15px}} th{{text-align:left;font-weight:400;width:46%;padding:3px 10px 3px 0}}
@@ -315,20 +313,29 @@ assert all(n >= MIN for _, n in roles + units), "a small group is in the page"
 assert sum(n for _, n in roles) == N == covered + ext_show + rest == running[-1][1], "totals disagree"
 if os.environ.get("EXPAND_DETAILS") == "1":   # print/PDF snapshots: closed toggles would print empty
     page = page.replace('<details class="more">', '<details class="more" open>')
-# Every plain-text occurrence of each acronym gets an <abbr> with its expansion (markup only, no wording change).
+# First use of each acronym on the page is spelled out in the text (WCAG 3.1.4).
 ABBR = {"DSC": "Data Science Center",
         "EVCP": "Executive Vice Chancellor and Provost",
         "COLASC": "Academic Senate Committee on Library and Scholarly Communication",
         "ICPSR": "Inter-university Consortium for Political and Social Research"}
 def add_abbr(doc):
-    out = []
+    """First use of each acronym on the page is spelled out in the text: 'Full name (ACR)'.
+    Skipped when the full name already appears earlier in the page text."""
+    import html as _h
+    out, seen_text, done = [], "", set()
+    pat = re.compile(r"\b(?:" + "|".join(ABBR) + r")\b")
     for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
         if part.startswith("<"):
             out.append(part); continue
         def sub(m):
             k = m.group(0)
-            return f'<abbr tabindex="0" data-tip="{ABBR[k]}" aria-label="{k}, {ABBR[k]}">{k}</abbr>'
-        out.append(re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", sub, part))
+            if k in done: return k
+            done.add(k)
+            if _h.unescape(ABBR[k]).lower() in _h.unescape(seen_text + part[:m.start()]).lower(): return k
+            return f"{ABBR[k]} ({k})"
+        new_part = pat.sub(sub, part)
+        seen_text += part
+        out.append(new_part)
     return "".join(out)
 page = add_abbr(page)
 OUTP.write_text(page)
