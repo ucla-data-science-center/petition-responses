@@ -58,8 +58,6 @@ h1{font-size:22px;line-height:1.25;margin:0 0 6px}h2{font-size:18px;margin:26px 
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:5px 10px 5px 0;vertical-align:top;border-bottom:1px solid var(--rule)}thead th{font-weight:600}th[scope=row]{font-weight:400}
 td:nth-child(2){font-variant-numeric:tabular-nums}.go{white-space:nowrap;font:inherit;font-size:14px;color:var(--link);background:none;border:1px solid var(--rule);border-radius:6px;padding:3px 10px;cursor:pointer}
 .leaflet-control .go{background:#fff;color:#0b0b0b;border:2px solid #767676;padding:5px 10px}
-abbr[data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;position:relative}
-abbr[data-tip]:hover::after,abbr[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:4px;z-index:50;width:max-content;max-width:16rem;padding:.35rem .55rem;background:#1b1b1b;color:#fff;font:400 .85rem/1.3 system-ui,sans-serif;border-radius:4px;text-decoration:none;white-space:normal;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 a:focus-visible,button:focus-visible,path:focus-visible,path:focus{outline:2px solid var(--link);outline-offset:2px}
 @media (max-width:640px){table,tbody,tr,th,td{display:block}thead{position:absolute;left:-9999px}td{border:0;padding:0 0 2px}th[scope=row]{border:0;padding-top:10px;font-weight:600}}"""
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -99,9 +97,23 @@ assert shown + unmapped + other + outside == N, "totals disagree"
 ABBR = {"SEIS": "UCLA School of Education &amp; Information Studies",
         "YRL": "Young Research Library"}
 def add_abbr(doc):
-    out = []
+    """First use of each acronym on the page is spelled out in the text: 'Full name (ACR)'.
+    Skipped when the full name already appears earlier in the page text."""
+    import html as _h
+    out, seen_text, done = [], "", set()
+    pat = re.compile(r"\b(?:" + "|".join(ABBR) + r")\b")
     for part in re.split(r"(<script.*?</script>|<style.*?</style>|<svg.*?</svg>|<title.*?</title>|<[^>]+>)", doc, flags=re.S):
-        out.append(part if part.startswith("<") else re.sub(r"\b(?:" + "|".join(ABBR) + r")\b", lambda m: f'<abbr tabindex="0" data-tip="{ABBR[m.group(0)]}" aria-label="{m.group(0)}, {ABBR[m.group(0)]}">{m.group(0)}</abbr>', part))
+        if part.startswith("<"):
+            out.append(part); continue
+        def sub(m):
+            k = m.group(0)
+            if k in done: return k
+            done.add(k)
+            if _h.unescape(ABBR[k]).lower() in _h.unescape(seen_text + part[:m.start()]).lower(): return k
+            return f"{ABBR[k]} ({k})"
+        new_part = pat.sub(sub, part)
+        seen_text += part
+        out.append(new_part)
     return "".join(out)
 page = add_abbr(page)
 OUTP.write_text(page)
