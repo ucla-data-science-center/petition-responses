@@ -78,7 +78,7 @@ while cell(start, 0):
 EXT = "Not at UCLA / External partner or supporter"
 ext_n = sum(n for k, n in units if k == EXT)
 ext_show = ext_n if ext_n >= MIN else 0          # a group under MIN is not shown on its own
-ALIAS = {"Library & Information Science": "Information Studies"}
+ALIAS = {"Statistics": "Statistics and Data Science", "Library & Information Science": "Information Studies", "Urban and Regional Planning": "Urban Planning", "Spanish": "Spanish and Portuguese", "Social Science": "Social Sciences", "Master of Social Science": "Social Sciences", "Neuroscience, Graduate": "Neuroscience", "Neuroscience, Undergraduate": "Neuroscience", "Public Health": "Fielding School of Public Health", "Medicine": "David Geffen School of Medicine", "Engineering Schoolwide Programs": "Engineering"}   # same merges as the delivered signer package
 merged = collections.Counter()
 for k, n in units: merged[ALIAS.get(k, k)] += n
 units = list(merged.items())
@@ -97,8 +97,14 @@ if VCF.exists():
     v = {r["key"]: r["value"] for r in csv.DictReader(open(VCF, encoding="utf-8"))}
     assert int(v["raw"]) - int(v["removed"]) == int(v["validated"]), "validated count does not add up"
     d = dt.date.fromisoformat(v["reviewed_on"]); c = dt.date.fromisoformat(v["cutoff"])
-    vc_html = (f'<p><strong>{int(v["validated"])}</strong> after review. On {d:%B %-d}, custodians checked the {int(v["raw"])} submissions through '
-               f'{c:%B %-d} for duplicates and test entries and removed {int(v["removed"])}. Later submissions have not been reviewed yet.</p>')
+    g = {k: int(v[k]) for k in ("faculty", "students", "staff", "alumni", "outside", "units")}
+    assert sum(g[k] for k in ("faculty", "students", "staff", "alumni", "outside")) == int(v["validated"]), "delivered groups do not add up"
+    dt_ = dt.date.fromisoformat(v["delivered_on"])
+    cells = "".join(f'<div class="tile"><b>{g[k]}</b><span>{l}</span></div>' for k, l in
+                    [("faculty", "UCLA faculty"), ("students", "UCLA students"), ("staff", "UCLA staff / librarians"), ("alumni", "UCLA alumni"), ("outside", "External partners and other supporters")])
+    vc_html = (f'<section class="ask" id="delivered"><h2>Delivered {dt_:%B %-d}: {int(v["validated"])} signatures</h2>'
+               f'<p>Signatures through {c:%B %-d}, after custodians checked {int(v["raw"])} submissions and removed {int(v["removed"])} repeat or unusable entries. '
+               f'UCLA signers come from {g["units"]} departments, schools and units.</p><div class="tiles">{cells}</div></section>\n')
 R = range(N)   # row count, for the page template
 def bars(items, top=None):
     top = top or max(n for _, n in items)
@@ -281,15 +287,15 @@ svg{{width:100%;height:auto}} svg text{{text-anchor:middle;font-size:13px}} .v{{
 <p class="cta"><a class="btn" href="{PETITION}" target="_blank" rel="noopener">Read and sign the petition</a></p>
 <nav class="jump" aria-label="On this page"><a href="#count">Overview</a><a href="#ask">The request</a><a href="#roles">By relationship</a><a href="#departments">Departments</a>{jo}{jq}<a href="#running">Running total</a><a href="#sign">Sign</a></nav>
 <main id="main">
-<div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific</p>
-{vc_html}<div class="tiles">{tiles}</div>
+{vc_html}<div class="hero" id="count">{N}</div><p>form submissions as of {asof} Pacific, including later and unreviewed ones</p>
+<div class="tiles">{tiles}</div>
 <p class="sub">These groups account for {tile_sum} of {N} submissions; {N - tile_sum} gave other answers. Submissions are as received and have not been checked for duplicates or test entries, so this is not a count of unique people.</p>
 {asks_short}
 <h2 id="roles">Submissions by relationship to UCLA or the Center</h2>{rel_html}<p class="sub">Bar lengths compare counts across all groups in this chart.</p>
 <h2 id="departments">Departments and schools with {MIN} or more submissions</h2>
 {dept_note}
 {bars(units)}
-<p class="sub">Bar lengths compare counts within this chart. As selected on the form. "Statistics" is combined with "Statistics and Data Science", and "Library &amp; Information Science" with "Information Studies".</p>
+<p class="sub">Bar lengths compare counts within this chart. As selected on the form, with different names for the same department or school combined.</p>
 {ext_html}
 {quotes_html}
 <h2 id="running">Running total</h2>{line_svg}<p class="sub">Total form submissions at the end of each day. Dashed segment and open circle: {running[-1][0]:%b %-d}, through {asof.split(", ")[-1]} Pacific, a partial day.</p>{daily_table(running)}
